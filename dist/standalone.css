@@ -23,10 +23,9 @@ button{cursor:pointer;touch-action:manipulation}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid #1661a1;outline-offset:3px}
 h1,h2,h3,p{margin:0}
-h1,h2,h3,.brand,.button{font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;font-weight:800;line-height:1.16}
+h1,h2,h3,.button{font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;font-weight:800;line-height:1.16}
 h2{font-size:1.42rem;letter-spacing:-.025em}
 header{background:#fffcf0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px max(3%, (100% - 1040px)/2);border-bottom:1px solid var(--border)}
-.brand{display:flex;align-items:center;gap:.45rem;letter-spacing:-.045em;font-size:1.32rem;justify-self:start}
 h1{text-align:center;font-size:1.55rem;letter-spacing:-.035em}
 #show-rules,.dialog-close{border:2px solid var(--line);border-radius:50%;background:#fff8df;display:grid;place-items:center;box-shadow:0 3px 0 var(--line);padding:0;width:44px;height:44px;justify-self:end}
 #show-rules:hover,.dialog-close:hover{background:#fff0a9}
@@ -73,7 +72,6 @@ dialog::backdrop{background:#172a2a89;backdrop-filter:blur(4px)}
 @media(min-width:788px){.master .shell{padding-top:.75rem}}
 @media(max-width:787px){
   header{padding:10px 1rem}
-  header .brand{font-size:0;gap:0}
   header h1{font-size:clamp(1.05rem,5.25vw,1.4rem)}
   .master .shell{max-width:620px}
   .game-layout{grid-template-columns:minmax(0,1fr);gap:1rem}
@@ -89,7 +87,6 @@ dialog::backdrop{background:#172a2a89;backdrop-filter:blur(4px)}
 /* Frittstående startskjerm. Bakgrunnen og kubene er spillets egne. */
 body.home{position:relative;isolation:isolate;overflow-x:hidden;background:#6ecbf2;min-height:max(100svh,650px)}
 .home header{display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;padding:clamp(16px,2.4vw,36px) clamp(18px,3vw,54px) 0}
-.home .brand{font-size:clamp(1.15rem,1.8vw,1.58rem);gap:.45rem;color:#20393b}
 .home h1{
   position:absolute;top:clamp(72px,13.3svh,18vw);left:0;width:100%;pointer-events:none;
   font-size:clamp(2rem,min(7.25vw,12vh),7.8rem);
@@ -148,8 +145,6 @@ body.home{position:relative;isolation:isolate;overflow-x:hidden;background:#6ecb
 @media(max-width:760px),(max-aspect-ratio:4/5){
   body.home{min-height:100svh}
   .home header{padding-top:max(12px,env(safe-area-inset-top));padding-inline:16px}
-  .home .brand{font-size:1.1rem;gap:.35rem}
-  .home .brand svg{width:29px;height:29px}
   .home #show-rules{width:40px;height:40px}
   .home h1{top:clamp(66px,10svh,110px);font-size:min(10.3vw,7.5svh);--rim:clamp(4px,1.2vw,9px)}
   .home .shell{align-content:end;padding:clamp(155px,26svh,440px) 0 0}
