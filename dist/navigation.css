@@ -211,3 +211,37 @@
 
 .wf-gps strong{font-size:clamp(11px,2.6vw,13px)}
 @media(max-height:450px){.wf-gps strong{font-size:11px}}
+
+/* Pilene er egne berøringsmål på hver side av veien. */
+.road-arrow{
+  position:absolute;z-index:3;top:54%;transform:translateY(-50%);
+  width:clamp(46px,9vw,68px);aspect-ratio:1;border-radius:50%;padding:0;
+  background:#fff7dc;color:#42341e;border:3px solid #45351f;
+  font:900 clamp(28px,5vw,40px)/1 system-ui;box-shadow:0 3px 0 #392915,0 5px 12px #163b3130
+}
+.road-arrow.venstre{left:3%}
+.road-arrow.høyre{right:3%}
+.road-arrow[aria-pressed=true]{background:#ffcb38;outline:3px solid #fff8dc}
+.road-arrow:disabled{opacity:.52}
+.road-arrow:active{transform:translateY(-45%)}
+.turn-message{
+  position:absolute;z-index:5;top:10px;right:10px;max-width:calc(100% - 120px);
+  border:2px solid #fff4c0;border-radius:9px;background:#163e34;color:white;
+  padding:.55rem .8rem;font-weight:800;text-align:center;overflow-wrap:anywhere
+}
+.drive-viewport:has(.turn-message:not([hidden])) .junction-sign{visibility:hidden}
+.turn-visit{justify-self:center;border:2px solid #205338;border-radius:12px;padding:.55rem 1rem;
+  color:#16482f;background:#fff9e7;font-weight:800;min-height:44px;overflow-wrap:anywhere}
+.turn-visit[aria-pressed=true]{background:#1b5944;color:white}
+@media(max-height:520px) and (orientation:landscape){
+  .turn-visit{grid-column:1/-1}
+  .road-arrow{top:65%}
+}
+.indicator-left,.indicator-right{opacity:0}
+.left-signal .indicator-left,.right-signal .indicator-right{
+  animation:signal-flash .72s steps(1) infinite;filter:drop-shadow(0 0 5px #fff48a)
+}
+@keyframes signal-flash{0%{opacity:1}55%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .left-signal .indicator-left,.right-signal .indicator-right{animation:none;opacity:1}
+}

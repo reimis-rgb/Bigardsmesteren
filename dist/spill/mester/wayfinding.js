@@ -9,66 +9,90 @@ const directions=[
 const arrows={vent:'?',venstre:'←',rett:'↑',høyre:'→',mål:'⚑'}
 const span=text=>el('span',{},text)
 
-// Én skiltgruppe per veistrekning. Hent kun profildata ved start eller endring.
 export function wayfinding(trip,game,getNames,signal,redraw){
   const list=crossings(trip),length=lengthFor(trip),scale=tripPath(trip).km*1000/length
   let index=list.findIndex(c=>c.meters>trip.meters)
   if(index<0)index=list.length-1
-  let names=getNames(),selected,choices,notice=''
+  let names=getNames(),selected,choices,notice='',locked=false,visit=null,visiting=false
   const name=el('bdi'),distance=span(''),caption=span('')
   const sign=el('button',{type:'button',class:'junction-sign'},distance,name,caption)
   const panel=el('div',{class:'junction-panel',role:'group','aria-label':'Velg vei i neste kryss'})
+  const overlay=el('div',{class:'turn-arrows'})
+  const message=el('div',{class:'turn-message',role:'status'})
+  const visitButton=el('button',{type:'button',class:'turn-visit',onclick:()=>{
+    if(!visit||locked)return
+    visiting=!visiting
+    mark()
+    redraw()
+  }})
   const keys=new Map()
+  const exitName=()=>names(list[index].exits.find(e=>e.turn===selected)?.to)
   function choose(turn){
-    if(signal.aborted)return
+    if(signal.aborted||locked)return
     if(!choices.get(turn)){
       notice=choices.has(turn)?'Ikke nok tid eller penger til denne veien.':'Ingen vei til '+turn+' i neste kryss.'
       redraw()
       return
     }
     notice=''
+    if(selected!==turn)visiting=false
     selected=turn
     mark()
     redraw()
   }
   function mark(){
     const c=list[index]
-    sign.disabled=!choices.get('mål')||(c.last&&selected==='mål')
+    sign.disabled=locked||!choices.get('mål')||(c.last&&selected==='mål')
     sign.setAttribute('aria-pressed',String(selected==='mål'))
     caption.textContent=selected==='mål'?(c.last?'Mål · stopp':'Stopper her'):
       choices.get('mål')?'Trykk for å stoppe':'Gjennomkjøring'
-    for(const {button,turn} of keys.values())button.setAttribute('aria-pressed',String(selected===turn))
+    for(const {button,turn,arrow} of keys.values()){
+      for(const control of [button,arrow])if(control){
+        control.setAttribute('aria-pressed',String(selected===turn))
+        control.disabled=locked||!choices.get(turn)
+      }
+    }
+    visit=c.exits.some(e=>e.turn===selected)&&turnTrip(game,trip,c,selected,true)
+    visitButton.hidden=locked||!visit||visit.to===choices.get(selected)?.to
+    visitButton.setAttribute('aria-pressed',String(visiting))
+    if(visit)visitButton.textContent=(visiting?'✓ Stopp valgt ved ':'Stopp ved ')+exitName()
+    message.hidden=!locked
+    if(locked)message.textContent=arrows[selected]+' Svinger til '+selected+' mot '+exitName()
+    overlay.hidden=locked
   }
   function build(){
     const c=list[index]
     notice=''
+    locked=visiting=false
     choices=new Map([['mål',turnTrip(game,trip,c,'mål')]])
     panel.replaceChildren()
+    overlay.replaceChildren()
     keys.clear()
-    for(const [turn,arrow,title,key] of directions){
+    for(const [turn,symbol,title,key] of directions){
       const exit=c.exits.find(e=>e.turn===turn)
       if(!exit)continue
-      const option=turnTrip(game,trip,c,turn)
-      choices.set(turn,option)
-      const button=el('button',{type:'button',class:exit.planned?'planned':'',disabled:!option,
-        'aria-keyshortcuts':key,onclick:()=>choose(turn)},
-        el('strong',{},arrow+' '+title),el('bdi'))
+      choices.set(turn,turnTrip(game,trip,c,turn))
+      const onclick=()=>choose(turn)
+      const button=el('button',{type:'button',class:exit.planned?'planned':'',
+        'aria-keyshortcuts':key,onclick},el('strong',{},symbol+' '+title),el('bdi'))
       panel.append(button)
-      keys.set(key,{button,turn,title,exit})
+      const arrow=turn==='rett'?null:el('button',{type:'button',class:'road-arrow '+turn,onclick},symbol)
+      if(arrow)overlay.append(arrow)
+      keys.set(key,{button,turn,title,exit,arrow})
     }
-    // GPS-en anbefaler bare en retning. Uten rattutslag kjører bilen rett fram.
     selected=c.last?'mål':c.exits.length===1?c.planned:choices.get('rett')?'rett':'vent'
     updateNames()
-    mark()
   }
   function updateNames(){
     name.textContent=names(list[index].id)
-    for(const [key,{button,title,exit}] of keys){
-      const label=names(exit.to)
-      button.lastChild.textContent=button.disabled?'Mangler tid eller penger':label
+    for(const [key,{button,title,exit,arrow,turn}] of keys){
+      const label=names(exit.to),allowed=choices.get(turn)
+      button.lastChild.textContent=allowed?label:'Mangler tid eller penger'
       button.title=key+' · '+title+' mot '+label
-      button.setAttribute('aria-label',button.title+(exit.planned?', foreslått rute':'')+(button.disabled?', mangler tid eller penger':''))
+      button.setAttribute('aria-label',button.title+(exit.planned?', foreslått rute':'')+(allowed?'':', mangler tid eller penger'))
+      if(arrow)arrow.setAttribute('aria-label','Sving til '+turn+' mot '+label)
     }
+    mark()
   }
   sign.addEventListener('click',()=>choose('mål'))
   window.addEventListener('storage',()=>{
@@ -78,10 +102,13 @@ export function wayfinding(trip,game,getNames,signal,redraw){
   },{signal})
   build()
   return {
-    panel,sign,
+    panel,sign,overlay,message,visitButton,
     steer(side){choose(side==='left'?'venstre':'høyre')},
+    lock(){locked=true;mark()},
     get notice(){return notice},
-    get newRoute(){return choices.get(selected)?.via!=null&&selected!==list[index].planned},
+    get heading(){return arrows[selected]+' '+exitName()},
+    get visitName(){return visiting?exitName():null},
+    get newRoute(){return !visiting&&choices.get(selected)?.via!=null&&selected!==list[index].planned},
     key(key){
       if(key==='0'&&!sign.disabled){choose('mål');return true}
       const item=keys.get(key)
@@ -99,7 +126,7 @@ export function wayfinding(trip,game,getNames,signal,redraw){
     },
     pass(){
       if(selected==='vent')throw Error('Mangler veivalg')
-      const next=choices.get(selected)
+      const next=visiting?visit:choices.get(selected)
       if(next!==trip)return next
       if(!list[index].last){index++;build()}
       return null

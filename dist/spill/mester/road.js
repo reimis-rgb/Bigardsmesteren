@@ -1,3 +1,4 @@
+import {turnScene,turnSide,turnPose} from './turn-scene.js'
 import {remainingDistance,lengthFor,bend,mapped} from './trip.js'
 import {placeFor,stopId,homeId} from './places.js'
 import {season} from './landscape.js'
@@ -111,7 +112,13 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
     tile('#57543b',-24,-33,17,33,1,'#fff9e0')
     for(const x of [-39,18])tile('#fff1a0',x,-49,14,16,1,'#fff9e0',3)
   }
-  return function paint({meters,speed,lane},steer=0,brake=false) {
+  function junctionSign(){
+    for(const leg of [-74,74])rect('#51483b',leg,-69,6,71)
+    tile('#205538',-110,-109,220,58,6,'#fffce3',4)
+    c.font='800 25px system-ui, sans-serif';c.fillStyle='#fffce3';c.textAlign='center'
+    c.fillText(signs.label,0,-72,204)
+  }
+  return function paint({meters,speed,lane},steer=0,brake=false,phase=null) {
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w||!h)return
     const ratio=Math.min(1.7,window.devicePixelRatio||1)
@@ -124,17 +131,28 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
     const width=Math.min(w*.405,h*.665)
     const left=distance-meters
     const cross=signs?.current
-    const ahead=cross?cross.meters-meters:Infinity
+    const turn=turnSide(signs?.turn)
+    const remaining=cross?Math.max(0,cross.meters-meters):Infinity
+    const approach=turn?Math.max(0,1-remaining/24):0
+    const ahead=remaining+(turn?6*approach**2:0)
     const showCross=ahead<80 && (ahead>0||signs?.turn!=='mål')
     const has=turn=>cross?.exits.some(e=>e.turn===turn)
-    const turn=signs?.turn==='venstre'?-1:signs?.turn==='høyre'?1:0
     const stopping=signs?.turn==='mål'
-    const shift=turn*Math.max(0,1-ahead/14)**2
+    const scale=Math.min(w/434,h/468)*(turn?1:1-.13*Math.max(0,1-left/24))
+    if(phase!=null&&turn){
+      const pose=turnPose(turn,phase)
+      turnScene(c,{w,horizon,base,width},cross.exits,pose,
+        {fir,village,ground,grass,shoulder:winter?'#bfd6db':'#c5ad84',sign:junctionSign})
+      positionVan({x:w/2+width*pose.offset,y:base,scale,tilt:pose.flank*.045,brake,
+        flank:pose.flank,signal:turn})
+      return
+    }
+    lane*=1-approach
     const here=curve(meters)
     function point(z) {
       const k=7/(7+z)
       return {k,y:horizon+(base-horizon)*k,
-        x:w*.5+(curve(meters+z)-here)*k*width*.26-lane*k*width*.24,r:width*k}
+        x:w*.5+(curve(meters+z)-here)*k*width*.26*(1-approach)-lane*k*width*.24,r:width*k}
     }
     const things=[]
     rect(ground,0,horizon,w,h-horizon)
@@ -239,12 +257,7 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
           }
         }
       }
-      if(type==='junction'){
-        for(const leg of [-74,74])rect('#51483b',leg,-69,6,71)
-        tile('#205538',-110,-109,220,58,6,'#fffce3',4)
-        c.font='800 25px system-ui, sans-serif';c.fillStyle='#fffce3';c.textAlign='center'
-        c.fillText(signs.label,0,-72,204)
-      }
+      if(type==='junction')junctionSign()
       if(type==='sign')sign(seed===6?(home?'Bigård':destination.short||signs?.destination||destination.name):remainingDistance(trip,seed))
       if(type==='hive')hive(0,0,1)
       if(type==='end'){
@@ -263,8 +276,7 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
       }
       c.restore()
     }
-    const scale=Math.min(w/434,h/468)*(1-.13*Math.max(0,1-left/24))
-    const x=Math.min(w-91*scale,Math.max(91*scale,w/2+lane*width*.76+shift*width*.55))
-    positionVan({x,y:base+Math.sin(meters*1.1)*Math.min(1,speed/7),scale,brake,tilt:steer*.027+shift*.13})
+    const x=Math.min(w-91*scale,Math.max(91*scale,w/2+lane*width*.76))
+    positionVan({x,y:base+Math.sin(meters*1.1)*Math.min(1,speed/7),scale,brake,tilt:steer*.027*(1-approach),signal:turn})
   }
 }

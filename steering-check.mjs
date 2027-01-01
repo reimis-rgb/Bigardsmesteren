@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {driving} from './dist/spill/mester/driving.js'
 import {travel} from './dist/spill/mester/trip.js'
 import {crossings} from './dist/spill/mester/junctions.js'
+import {turnPose} from './dist/spill/mester/turn-scene.js'
 import {start} from './dist/spill/mester/engine.js'
 
 // Bruk de virkelige knappene, tastelytterne og tidsstegene uten et grafisk miljø.
@@ -47,10 +48,11 @@ function drive(base){
   let result
   const ride=driving(trip,6,{game,getNames:()=>id=>'Sted '+id,
     checkpoint(){},redirect:next=>{result=next}})
-  const [,hud,,panel,controls]=ride.view.nodes
+  const [title,hud,scene,panel,controls,visit]=ride.view.nodes
+  const [,,,,overlay,message]=scene.nodes
   const [wheel,pedals]=controls.nodes
   pedals.lastChild.press()
-  return {c,dispose:ride.dispose,panel,wheel,hud,check(turn){
+  return {c,dispose:ride.dispose,panel,wheel,hud,overlay,visit,message,title,result:()=>result,check(turn){
     assert.equal(result?.to,1)
     assert.equal(result.via,c.exits.find(e=>e.turn===turn).to)
   }}
@@ -81,3 +83,47 @@ advance(3)
 t.check('venstre')
 t.dispose()
 console.log('Godkjent. Begge styreknapper, oversett GPS-sving, stopp i T-kryss og piltast.')
+
+// Trykk på pilene i selve scenen. Sjekk både at svingen vises før
+// etappebyttet, og at besøket legges til riktig sted uten dobbel omdirigering.
+for(const side of [-1,1]){
+  const r=drive(61)
+  const turn=side<0?'venstre':'høyre'
+  const exit=r.c.exits.find(e=>e.turn===turn)
+  const arrow=r.overlay.nodes[side<0?0:1]
+  arrow.send('click',{})
+  assert.equal(arrow['aria-pressed'],'true')
+  assert.equal(r.visit.hidden,false)
+  r.visit.send('click',{})
+  assert.equal(r.title.nodes[0].textContent,'Til Sted '+exit.to)
+  advance(26.3)
+  assert.equal(r.message.hidden,false)
+  assert.ok(r.message.textContent.includes(turn))
+  assert.equal(r.result(),undefined)
+  assert.equal(r.overlay.hidden,true)
+  const mid=turnPose(side,.5),end=turnPose(side,1)
+  assert.equal(Math.sign(mid.offset),side)
+  assert.ok(Math.abs(end.x-side*6)<1e-6&&Math.abs(end.z)<1e-6)
+  assert.ok(Math.abs(end.yaw-side*Math.PI/2)<1e-6)
+  r.overlay.nodes[side<0?1:0].send('click',{})
+  advance(28)
+  assert.equal(r.result().to,exit.to)
+  assert.equal(r.result().from,r.c.id)
+  assert.equal(frame,null)
+  r.dispose()
+  let arrived
+  const leg=driving(r.result(),6,{game:{...start(7),homeLot:61,turn:5},
+    getNames:()=>id=>'Sted '+id,checkpoint(){},arrive:t=>{arrived=t},
+    rolling:{speed:7,throttle:true}})
+  advance(50)
+  assert.equal(arrived.to,exit.to)
+  assert.equal(frame,null)
+  leg.dispose()
+}
+window.matchMedia=()=>({matches:true})
+const reduced=drive(61)
+reduced.overlay.nodes[0].send('click',{})
+advance(26.3)
+reduced.check('venstre')
+reduced.dispose()
+console.log('Godkjent. Trykkbare piler, blinkretning, sving, valgt stopp og redusert bevegelse.')

@@ -40,14 +40,14 @@ function stopId(node,base){
   if(node===lotId(base))return homeId
   return validPlace(node)&&node!==homeId?node:null
 }
-export function turnTrip(game,trip,cross,turn){
-  if(turn===cross.planned)return trip
+export function turnTrip(game,trip,cross,turn,visit=false){
+  if(!visit&&turn===cross.planned)return trip
   const stop=turn==='mål'
   const exit=cross.exits.find(e=>e.turn===turn)
   if(!stop&&!exit)return null
   const old=tripPath(trip)
   const driven=(trip.km??old.km)-old.km+cross.km
-  if(!stop&&!cross.last){
+  if(!visit&&!stop&&!cross.last){
     const rerouted={network:2,diverted:true,base:trip.base,from:cross.id,via:exit.to,
       to:trip.to,track:trip.track,stage:trip.stage,market:trip.market,
       basket:trip.basket,packed:trip.basket.length,meters:0,lane:0}
@@ -61,7 +61,7 @@ export function turnTrip(game,trip,cross,turn){
   let node=stop?cross.id:exit.to
   let to=stopId(node,trip.base)
   if(to==null){
-    if(stop)return null
+    if(stop||visit)return null
     const onward=exitsAt(node).filter(e=>e.to!==cross.id&&route(cross.id,e.to).steps[1]===node)
       .sort((a,b)=>a.km-b.km)
     const onwardStop=onward.find(e=>stopId(e.to,trip.base)!=null)

@@ -50,6 +50,14 @@ export function vanArt(basket){
       <g id="van-cell"><path d="M0-8 7-4V4L0 8-7 4V-4Z" fill="#ffde62" stroke="#ac6016" stroke-width="1.6"/></g>
     </defs>
     <ellipse cx="110" cy="177" rx="105" ry="10" fill="#142324" opacity=".39"/>
+    <g class="van-flank" stroke="#432f19" stroke-width="3" stroke-linejoin="round">
+      <ellipse cx="43" cy="156" rx="12" ry="17" fill="#20262b"/>
+      <path d="M0 13 41 23Q48 25 49 38L56 82 71 95V146L58 151Q54 129 42 132Q29 132 27 158L0 163Z" fill="#de8114"/>
+      <path d="M1 18 41 27Q45 30 46 38L52 84 66 98 3 106Z" fill="#ffbe23" stroke="none"/>
+      <path d="M32 40 44 43 49 81 32 81Z" fill="#488396"/>
+      <path d="M27 25V129M32 95H40" fill="none" stroke="#87491e"/>
+      <path d="M59 107H71V119H59Z" fill="#fff6b1"/>
+    </g>
     <use href="#van-side"/><use href="#van-side" transform="translate(220 0) scale(-1 1)"/>
     <g class="van-shell">
       <path d="M26 148V43Q28 17 36 11Q46 3 65 3H155Q174 3 184 11Q192 17 194 43V148Q194 164 181 164H39Q26 164 26 148Z" fill="url(#van-paint)" stroke="#412d21" stroke-width="4"/>
@@ -66,6 +74,10 @@ export function vanArt(basket){
       <path d="M28 103H192V143H28Z" fill="#193e36"/>
       <path d="M45 106H175L183 122 175 140H45L37 122Z" fill="#225c4c" stroke="#113c31" stroke-width="2"/>
       <use href="#van-edge"/><use href="#van-edge" transform="translate(220 0) scale(-1 1)"/>
+      <g fill="#ffef69" stroke="#ffba11" stroke-width="2">
+        <rect class="indicator-left" x="32" y="135" width="12" height="14" rx="3"/>
+        <rect class="indicator-right" x="176" y="135" width="12" height="14" rx="3"/>
+      </g>
       <g transform="translate(110 84)">
         <use href="#van-cell" x="-35" y="3"/><use href="#van-cell" x="-49" y="3"/><use href="#van-cell" x="-42" y="-9"/>
         <use href="#van-cell" x="35" y="3"/><use href="#van-cell" x="49" y="3"/><use href="#van-cell" x="42" y="-9"/>
@@ -117,7 +129,11 @@ export function makeVan(basket){
     }catch{ /* Snakkeboblen fungerer også i nettlesere uten lyd. */ }
   }
   button.addEventListener('click',honk)
-  function position({x,y,scale,tilt,brake}){
+  const side=button.querySelector('.van-flank')
+  function position({x,y,scale,tilt,brake,flank=0,signal=0}){
+    side.setAttribute('transform','translate('+(flank<0?32:188)+' 0) scale('+flank+' 1)')
+    button.classList.toggle('left-signal',signal<0)
+    button.classList.toggle('right-signal',signal>0)
     const w=220*scale
     const width=w.toFixed(2)+'px'
     if(button.style.width!==width)button.style.width=width
