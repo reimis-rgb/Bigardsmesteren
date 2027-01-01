@@ -1,5 +1,5 @@
 import {el} from '../../ui.js'
-import {curves,roads,onCurve,route,placeFor} from './places.js'
+import {curves,roads,onCurve,tripPath,placeFor,direction} from './places.js'
 import {highlight} from './map-art.js'
 
 // Bruk reiseretningen, også når spilleren følger en vei baklengs.
@@ -10,16 +10,12 @@ export function along(path,fraction){
     if(left>=km&&i+1<path.edges.length){left-=km;continue}
     const p=onCurve(curves[edge],path.steps[i]===from?left/km:1-left/km)
     const [a,b,c]=path.steps.slice(i,i+3).map(placeFor)
-    let turn='mål'
-    if(c){
-      const cross=(b.col-a.col)*(c.row-b.row)-(b.row-a.row)*(c.col-b.col)
-      turn=cross===0?'rett':cross>0?'høyre':'venstre'
-    }
+    const turn=c?direction(a,b,c):'mål'
     return {p,turn,km:Math.max(0,km-left)}
   }
 }
 export function driveGuide(trip){
-  const path=route(trip.from,trip.to,trip.base)
+  const path=tripPath(trip)
   const points=path.steps.map(placeFor)
   const xs=points.map(p=>p.x*22),ys=points.map(p=>p.y*22)
   const mid=v=>(Math.min(...v)+Math.max(...v))/2
@@ -38,13 +34,15 @@ export function driveGuide(trip){
   </svg><strong></strong>`
   const dot=box.querySelector('.wf-vehicle'),label=box.querySelector('strong')
   const signs={rett:'↑',høyre:'↱',venstre:'↰',mål:'⚑'}
-  let previous
-  function draw(fraction){
+  let previous,previousTurn
+  function draw(fraction,selected){
     // GPS-visningen oppdateres i trinn på maksimalt 20 spillmeter.
     const step=Math.floor(path.km*fraction*50)
-    if(previous===step)return
+    if(previous===step && selected===previousTurn)return
+    previousTurn=selected
     previous=step
-    const {p,turn,km}=along(path,fraction)
+    const {p,turn:planned,km}=along(path,fraction)
+    const turn=selected||planned
     dot.setAttribute('cx',p.x*22);dot.setAttribute('cy',p.y*22)
     const distance=km>=1?(Math.ceil(km*10)/10).toLocaleString('nb-NO')+' km':Math.ceil(km*1000)+' m'
     label.textContent=fraction>=1?'Framme':signs[turn]+' '+distance

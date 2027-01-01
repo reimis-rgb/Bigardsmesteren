@@ -5,21 +5,22 @@ import {remainingDistance,lengthFor,driveStep,mapped,remainingSeconds} from './t
 import {placeFor,homeId,stopId,timeLabel} from './places.js'
 import {renderer} from './road.js'
 import {driveGuide} from './drive-guide.js'
+import {wayfinding} from './wayfinding.js'
 import {makeVan} from './van.js'
 
 const div=(cls,...args)=>el('div',{class:cls},args)
 const keyMap={ArrowUp:'throttle',KeyW:'throttle',Space:'throttle',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}
 
 // Scenen eier tastatur, berøring og animasjon helt til spilleren forlater den.
-export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
+export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,game,getNames,redirect,rolling}) {
   const events=new AbortController(), {signal}=events
   const returning=trip.stage==='home'
   const distance=lengthFor(trip)
   const assisted=mapped(trip)
   const dest=placeFor(stopId(trip))
-  const canCancel=!returning&&(!assisted||trip.from===homeId)
-  const state={meters:trip.meters,lane:trip.lane,speed:0}
-  const keys=new Map(), pedals=new Map(), burst={}
+  const canCancel=!trip.diverted&&!returning&&(!assisted||trip.from===homeId)
+  const state={meters:trip.meters,lane:trip.lane,speed:rolling?.speed||0}
+  const keys=new Map(rolling?.keys), pedals=new Map(), burst={}
   const canvas=el('canvas',{'aria-hidden':'true'})
   const backdrop=div('drive-horizon')
   backdrop.innerHTML=landscape(m)
@@ -27,7 +28,8 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
   svg.setAttribute('viewBox','0 0 720 191')
   svg.setAttribute('preserveAspectRatio','xMidYMax slice')
   const van=makeVan(trip.basket)
-  const paint=renderer(canvas,m,returning,van.position,trip)
+  const signs=assisted?wayfinding(trip,game,getNames,signal,draw):null
+  const paint=renderer(canvas,m,returning,van.position,trip,signs)
   const speed=el('strong',{},'0 km/t')
   const remaining=el('strong',{},distance+' m')
   const progress=el('progress',{value:trip.meters,max:distance,'aria-label':t('roadProgress')})
@@ -36,11 +38,11 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
   const target=el('h2',{},returning?t('toYard'):dest.type==='square'?'Til markedsplassen':'Til '+dest.name)
   const status=el('p',{class:'road-tip',role:'status'})
   const guide=assisted?driveGuide(trip):null
-  const scenery=div('drive-viewport',backdrop,canvas,van.button,guide?.box)
+  const scenery=div('drive-viewport',backdrop,canvas,van.button,guide?.box,signs?.sign)
   const head=div('route-title',target)
   if(canCancel)head.append(el('button',{class:'button flat',type:'button',onclick:cancel},t('cancelTrip')))
   const buttons={}
-  let throttleOn=false
+  let throttleOn=!!rolling?.throttle
   const active=k=>(k==='throttle' && throttleOn) || [...keys.values(),...pedals.values()].includes(k) || (burst[k]||0)>0
   let frame=0,last=0,stopped=false,savedAt=state.meters,steer=0
   function save() {
@@ -90,11 +92,16 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
   const controls=div('drive-controls',
     div('steering',pedal('left',t('driveLeft'),'turn'),pedal('right',t('driveRight'),'turn')),
     div('pedals',pedal('brake',t('brake'),'brake'),pedal('throttle',t('throttle'),'accelerator')))
-  const view=div('drive-view',head,hud,scenery,controls,status)
+  const view=div('drive-view',head,hud,scenery,signs?.panel,controls,status)
   if(trip.basket.length)view.append(div('truck-load',el('strong',{},t('loadTitle')),manifest))
   const getControls=()=>({throttle:active('throttle'),brake:active('brake'),steer:Number(active('right'))-Number(active('left'))})
   function draw(){
-    guide?.draw(state.meters/distance)
+    if(signs&&!returning&&dest.type==='yard'){
+      const title='Til '+signs.destination
+      if(target.textContent!==title)target.textContent=title
+    }
+    signs?.update(state.meters)
+    guide?.draw(state.meters/distance,signs?.turn)
     paint(state,steer,active('brake'))
     for(const [name,button] of Object.entries(buttons))button.classList.toggle('held',active(name))
     buttons.throttle.setAttribute('aria-pressed',String(active('throttle')))
@@ -112,7 +119,7 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
     buttons.right.classList.toggle('turn-now',warn && state.lane<0)
     const needGas=!active('throttle') && !state.speed
     const recover=state.lane>0?(needGas?t('resumeLeft'):t('veerLeft')):(needGas?t('resumeRight'):t('veerRight'))
-    const tip=assisted?(needGas?'Trykk på Gass for å kjøre. Bilen følger veien når du slipper rattet.':'Styr med Venstre og Høyre. Slipp for styrehjelp. Trykk på bilen for å tute.'):warn?recover:t('pedalHelp')+(needGas?' '+t('vanHint'):'')
+    const tip=assisted?(needGas?'Trykk på Gass. Bilen følger blå rute. Velg et skilt for å bytte vei.':'Velg vei med skiltene eller 1, 2, 3. Trykk på stedsnavnet for å stoppe.'):warn?recover:t('pedalHelp')+(needGas?' '+t('vanHint'):'')
     if(status.textContent!==tip)status.textContent=tip
     status.classList.toggle('on-verge',warn)
   }
@@ -123,10 +130,13 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
     draw()
     if(returning){home({...trip,meters:distance,lane:0});return}
     arrive({...trip,meters:distance,lane:0})
-    target.textContent=dest.name
-    const entry=el('button',{type:'button',class:'button primary enter-shop',onclick:enter},dest.type==='square'?'Gå inn på markedsplassen':trip.market?'Besøk '+dest.name:t('enterShop'))
+    const stopName=signs?.destination||dest.name
+    target.textContent=stopName
+    const entry=el('button',{type:'button',class:'button primary enter-shop',onclick:enter},dest.type==='square'?'Gå inn på markedsplassen':trip.market?'Besøk '+stopName:t('enterShop'))
     controls.replaceChildren(entry)
     controls.classList.add('parked')
+    signs?.panel.remove()
+    signs?.sign.remove()
     status.remove()
   }
   function tick(now){
@@ -142,6 +152,14 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
       const input=getControls()
       steer=input.steer
       Object.assign(state,driveStep(state,input,dt/steps,returning,trip))
+      if(signs && state.meters>=signs.current.meters){
+        const next=signs.pass()
+        if(next){
+          stopped=true
+          redirect(next,{speed:state.speed,throttle:throttleOn,keys:[...keys].filter(([,v])=>v==='throttle')})
+          return
+        }
+      }
       for(const name in burst)burst[name]=Math.max(0,burst[name]-dt/steps)
     }
     if(state.meters===distance){finish();return}
@@ -156,7 +174,9 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
     frame=requestAnimationFrame(tick)
   }
   window.addEventListener('keydown',e=>{
-    if(!keyMap[e.code]||e.ctrlKey||e.altKey||e.metaKey||stopped||document.querySelector('dialog[open]'))return
+    if(e.ctrlKey||e.altKey||e.metaKey||stopped||document.querySelector('dialog[open]'))return
+    if(!e.repeat&&signs?.key(e.key)){e.preventDefault();return}
+    if(!keyMap[e.code])return
     if(e.code==='Space' && e.target.closest('button'))return
     e.preventDefault()
     if(!e.repeat && ['left','right'].includes(keyMap[e.code]))burst[keyMap[e.code]]=.16
@@ -170,7 +190,12 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest}) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal})
   const observer=new ResizeObserver(()=>paint(state,steer,active('brake')))
   observer.observe(canvas)
-  if(trip.meters===distance)finish()
-  else draw()
+  if(trip.meters===distance){
+    if(returning)queueMicrotask(()=>{if(!signal.aborted)finish()})
+    else finish()
+  }else{
+    draw()
+    if(rolling)wake()
+  }
   return {view,dispose(){stopped=true;cancelAnimationFrame(frame);events.abort();observer.disconnect();van.dispose()}}
 }

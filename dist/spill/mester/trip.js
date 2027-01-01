@@ -1,5 +1,5 @@
 import {project,preview,shop} from './engine.js'
-import {placeFor,lotId,homeId,stopId,route,validPlace,localItem,isUsed} from './places.js'
+import {tripPath,placeFor,lotId,homeId,stopId,route,validPlace,localItem,isUsed} from './places.js'
 
 export const distance=160
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
@@ -7,7 +7,7 @@ export const beginTrip=(market=false)=>({stage:'out',meters:0,lane:0,basket:[],m
 
 // Gamle lagringer kan fremdeles være underveis på den opprinnelige 160 m lange veien.
 export const mapped=trip=>trip?.to!=null
-export const durationFor=trip=>mapped(trip)?route(trip.from,trip.to,trip.base)?.seconds:11
+export const durationFor=trip=>mapped(trip)?tripPath(trip)?.seconds:11
 export const lengthFor=trip=>mapped(trip)?16*(durationFor(trip)-1):distance
 // Tiden til mål med full gass inkluderer akselerasjon fra nåværende fart.
 export function remainingSeconds(trip,state){
@@ -106,7 +106,7 @@ export function canTravel(g,trip){
 }
 export function remainingDistance(trip,meters){
   const distance=lengthFor(trip)
-  const full=mapped(trip)?route(trip.from,trip.to,trip.base).km*1000:distance
+  const full=mapped(trip)?tripPath(trip).km*1000:distance
   const m=Math.max(0,Math.ceil(full*(distance-meters)/distance))
   return m>=1000?(Math.ceil(m/100)/10).toLocaleString('nb-NO')+' km':m+' m'
 }
@@ -118,10 +118,17 @@ export function validTrip(g) {
     !Array.isArray(basket)||trip.paid<=(trip.packed||0)||trip.paid>basket.length||
     placeFor(stopId(trip))?.type!=='shop'))return false
   if(mapped(trip)){
-    if((trip.base&&(trip.from===lotId(trip.base)||trip.to===lotId(trip.base)))||!validPlace(trip.from)||!validPlace(trip.to)||trip.from===trip.to||
+    const diverted=trip.diverted===true
+    const origin=diverted?trip.from:trip.from===homeId?lotId(trip.base):trip.from
+    const target=trip.to===homeId?lotId(trip.base):trip.to
+    if(trip.diverted!=null&&!diverted)return false
+    if(diverted&&(!Number.isInteger(origin)||!placeFor(origin)||!Number.isSafeInteger(trip.km)||
+      !validPlace(target)||trip.km<tripPath(trip).km))return false
+    if((trip.base&&((!diverted&&trip.from===lotId(trip.base))||trip.to===lotId(trip.base)))||
+      (!diverted&&!validPlace(trip.from))||!validPlace(trip.to)||origin===target||
       (trip.to===homeId)!==(stage==='home')||!Array.isArray(basket)||
       !Number.isInteger(trip.packed)||trip.packed<0||trip.packed>basket.length||
-      (trip.from===homeId&&trip.packed!==0)||(stage!=='store'&&basket.length!==trip.packed)||
+      (!diverted&&trip.from===homeId&&trip.packed!==0)||(stage!=='store'&&basket.length!==trip.packed)||
       !allowedBasket(trip,basket))return false
   }
   const distance=lengthFor(trip)

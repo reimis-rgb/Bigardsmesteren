@@ -13,6 +13,7 @@ import {account} from './account-ui.js'
 import {claimIds} from './world.js'
 import {store,decode} from './storage.js'
 import {hiveArt,toolIcon} from './hive-art.js'
+import {signNames} from './junctions.js'
 import {driving} from './driving.js'
 import {marketView,bookLine,queenBook,rating} from './market-ui.js'
 import {isPurchase,purchases,sellers,wares,dueNow,titleOf} from './market.js'
@@ -144,7 +145,7 @@ const farms=farmUI({occupied,get:()=>projected,modal,quote,commit,money,hours,su
   view:id=>{focusYard=id;close();mapFilter=null;room=null;render();window.scrollTo(0,0)},
   hive:id=>hiveDialog([id])})
 function showRules() {
-  modal(t('rules'),sub('Kart og kjøring'),hint('Melliferadalen dekker 50 × 50 km med 100 startplasser ved veikryss. Dra kartet med én finger, zoom med to eller søk etter et sted, et nummer eller en spiller. Den blå linjen viser kjøreruten. Ved fri kjøring tar 1 km fem sekunder. Hver kilometer bruker ett arbeidsminutt og koster 3 kr, eller 4 kr med tilhenger. Ledige plasser deles mellom profiler på denne enheten.'),sub('Flere bigårder'),hint('Velg Bigårder for å leie plass i tolv måneder og flytte kuber med varebilen. Hver plass har eget trekk og produksjonsregnskap. Forny siste måned eller få kubene tilbake.'),sub('Dronningavl'),hint('Kjøp Apidea, cellekopper og omlarvingsnål. Velg avlsdronning i mai, juni eller juli. Sett cellen i kassetten samme måned og kontroller paring neste måned.'),...rules.flatMap(([label,body])=>[sub(label),el('p',{},body)]),action(t("toGame"),close,'primary wide'))
+  modal(t('rules'),sub('Kart og kjøring'),hint('Melliferadalen dekker 50 × 50 km med 100 startplasser ved veikryss. Dra kartet med én finger, zoom med to eller søk etter et sted, et nummer eller en spiller. Den blå linjen viser kjøreruten. Bilen følger den automatisk. Trykk på et retningsskilt for å velge en annen vei til neste stopp. Trykk på stedsnavnet for å stoppe i krysset. På tastaturet velger du venstre, rett fram eller høyre med 1, 2 og 3. Bruk 0 for å stoppe ved stedet. Skiltene viser navn på lokale spillere. Ved fri kjøring tar 1 km fem sekunder. Hver kilometer bruker ett arbeidsminutt og koster 3 kr, eller 4 kr med tilhenger. Ledige plasser deles mellom profiler på denne enheten.'),sub('Flere bigårder'),hint('Velg Bigårder for å leie plass i tolv måneder og flytte kuber med varebilen. Hver plass har eget trekk og produksjonsregnskap. Forny siste måned eller få kubene tilbake.'),sub('Dronningavl'),hint('Kjøp Apidea, cellekopper og omlarvingsnål. Velg avlsdronning i mai, juni eller juli. Sett cellen i kassetten samme måned og kontroller paring neste måned.'),...rules.flatMap(([label,body])=>[sub(label),el('p',{},body)]),action(t("toGame"),close,'primary wide'))
 }
 document.querySelector('#show-rules').onclick=showRules
 
@@ -328,7 +329,7 @@ function board() {
         action(t('start'),()=>{playing=false;render();window.scrollTo(0,0)},'flat'))))]
 }
 let disposeTrip=null
-function render() {
+function render(rolling) {
   disposeTrip?.()
   disposeTrip=null
   if(!playing || !game || game.end || game.trip){room=null;justSpun=0}
@@ -348,7 +349,7 @@ function render() {
     disposeTrip=atlas.mount()
     return
   }
-  if(game.trip)return renderTrip()
+  if(game.trip)return renderTrip(rolling)
   if(room){
     main.replaceChildren(roomView(game,projected,room,roomAfter,justSpun,{
       open:openRoom,modal,close,drive:()=>openMap('shop'),sell:saleDialog,overview:stockDetails,
@@ -427,7 +428,7 @@ function startDrive(to) {
   window.scrollTo(0,0)
 }
 
-function renderTrip() {
+function renderTrip(rolling) {
   const trip=game.trip
   if(trip.stage==='store'){
     const stop=placeFor(stopId(trip))
@@ -470,10 +471,15 @@ function renderTrip() {
       persist({...game,trip:next})
   }
   const ride=driving(trip,month(game),{
-    manifest:cargoLabel(trip.basket),
+    manifest:cargoLabel(trip.basket),game:projected,rolling,
+    getNames:()=>signNames(projected,profiles?.read()||[],occupied()),
+    redirect:(next,motion)=>{
+      persist({...game,trip:next})
+      render(motion)
+    },
     checkpoint,arrive:checkpoint,
     cancel:()=>{
-      if(game.trip?.stage!=='out'||(mapped(game.trip)&&game.trip.from!==homeId))return
+      if(game.trip?.stage!=='out'||game.trip.diverted||(mapped(game.trip)&&game.trip.from!==homeId))return
       const {trip:unused,...yard}=game
       update(yard)
       window.scrollTo(0,0)

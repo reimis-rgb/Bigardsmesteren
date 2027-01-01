@@ -3,7 +3,7 @@ import {placeFor,stopId,homeId} from './places.js'
 import {season} from './landscape.js'
 
 // Perspektivtegning av veien i sanntid, fra bilen mot horisonten.
-export function renderer(canvas,month,home,positionVan,trip) {
+export function renderer(canvas,month,home,positionVan,trip,signs) {
   const market=trip.market
   const destination=placeFor(stopId(trip))
   const distance=lengthFor(trip)
@@ -99,7 +99,8 @@ export function renderer(canvas,month,home,positionVan,trip) {
   function sign(label) {
     rect('#645646',-3,-52,6,54)
     tile('#ffcf50',-52,-79,104,39,4,dark,3)
-    text(label,0,-54,label.length>8?13:15,dark)
+    c.font='900 '+(label.length>8?13:15)+'px system-ui, sans-serif'
+    c.textAlign='center';c.fillStyle=dark;c.fillText(label,0,-54,98)
   }
   function village() {
     rect('#97372c',-48,-65,96,65)
@@ -122,6 +123,13 @@ export function renderer(canvas,month,home,positionVan,trip) {
     const horizon=h*.34,base=h*.875
     const width=Math.min(w*.405,h*.665)
     const left=distance-meters
+    const cross=signs?.current
+    const ahead=cross?cross.meters-meters:Infinity
+    const showCross=ahead<80 && (ahead>0||signs?.turn!=='mål')
+    const has=turn=>cross?.exits.some(e=>e.turn===turn)
+    const turn=signs?.turn==='venstre'?-1:signs?.turn==='høyre'?1:0
+    const stopping=signs?.turn==='mål'
+    const shift=turn*Math.max(0,1-ahead/14)**2
     const here=curve(meters)
     function point(z) {
       const k=7/(7+z)
@@ -130,7 +138,7 @@ export function renderer(canvas,month,home,positionVan,trip) {
     }
     const things=[]
     rect(ground,0,horizon,w,h-horizon)
-    const near=-1.6,far=Math.min(80,left+8)
+    const near=-1.6,far=showCross&&!has('rett')?ahead+4:Math.min(80,left+(turn||signs?.turn==='rett'?80:8))
     const points=[]
     for(let z=far;z>near;z-=1.5)points.push(point(z))
     points.push(point(near))
@@ -155,9 +163,40 @@ export function renderer(canvas,month,home,positionVan,trip) {
       const a=Math.max(near,d),b=Math.min(far,d+3)
       if(b>a)ribbon([point(a),point((a+b)/2),point(b)],-.014,.014,'#ffdb68')
     }
+    // Projiser sideveiene på samme bakkeplan som hovedveien.
+    if(showCross){
+      const middle=point(ahead)
+      const from=has('venstre')?0:middle.x-middle.r
+      const to=has('høyre')?w:middle.x+middle.r
+      function band(depth,color){
+        const y=point(ahead+depth).y
+        rect(color,from,y,to-from,point(Math.max(near,ahead-depth)).y-y)
+      }
+      band(4,'#c5ad84')
+      band(3.65,'#fff9e8')
+      band(3.45,'#676e75')
+      const upper=point(ahead+4),lower=point(Math.max(near,ahead-4))
+      const top=has('rett')?upper:middle
+      poly('#676e75',top.x-top.r*.93,top.y,top.x+top.r*.93,top.y,
+        lower.x+lower.r*.93,lower.y,lower.x-lower.r*.93,lower.y)
+      for(const side of [-1,1]){
+        if(!has(side<0?'venstre':'høyre'))continue
+        for(let x=1.25*middle.r;x<w;x+=middle.r*.96)
+          rect('#ffdb68',middle.x+side*x,middle.y,side*middle.r*.47,Math.max(1,middle.k*3))
+      }
+      if(!stopping&&ahead<52){
+        c.save()
+        c.translate(middle.x,middle.y)
+        c.scale(middle.r*.53,middle.r*.22)
+        c.rotate(turn*Math.PI/2)
+        poly('#86e5ff',0,-1.1,.85,-.15,.33,-.15,.33,.92,-.33,.92,-.33,-.15,-.85,-.15)
+        c.restore()
+      }
+      if(ahead>2)things.push([ahead+4.8,1.48,1.26,'junction',0])
+    }
     for(let i=Math.max(-1,Math.floor((meters-2)/2)*2-1);i<=Math.min(distance+1,meters+far);i+=2) {
       const z=i-meters
-      if(z< -1.55 || z>far || i>distance-7)continue
+      if(z< -1.55 || z>far || i>distance-7 || Math.abs(z-ahead)<10)continue
       for(const side of [-1,1]){
         const noise=Math.sin(i*53.6+side*1.8)
         if((i+1)%8===0)things.push([z,side*1.2,.53,'post',i])
@@ -167,15 +206,18 @@ export function renderer(canvas,month,home,positionVan,trip) {
         if(z<29)things.push([z,side*(1.48+noise*.28),.75,'tuft',i])
       }
     }
-    for(const pos of [6,...Array.from({length:Math.floor((distance-18)/64)},(_,i)=>(i+1)*64)]) {
+    // Ikke bygg en liste over hele turen for hvert bilde.
+    const post=pos=>{
       const z=pos-meters
-      if(z>=-1.6&&z<far)things.push([z,1.5,.87,'sign',pos])
+      if(z>=near&&z<far&&Math.abs(z-ahead)>14)things.push([z,1.5,.87,'sign',pos])
     }
-    if(!home && (!mapped(trip)||trip.from===homeId))for(const pos of [2,6,10]){
+    post(6)
+    for(let pos=Math.max(64,Math.ceil((meters+near)/64)*64);pos<meters+far&&pos<=distance-18;pos+=64)post(pos)
+    if(!home && !trip.diverted && (!mapped(trip)||trip.from===homeId))for(const pos of [2,6,10]){
       const z=pos-meters
       if(z>=-1.6&&z<far)things.push([z,-1.56,1.28,'hive',pos])
     }
-    if(left<73)things.push([left+7,0,1.95*Math.min(1,h*.49/width),'end',0])
+    if(left<73&&(!signs||stopping))things.push([left+7,0,1.95*Math.min(1,h*.49/width),'end',0])
     things.sort((a,b)=>b[0]-a[0])
     for(const [z,offset,scale,type,seed] of things){
       const p=point(z),x=p.x+p.r*offset,u=scale*p.r/144
@@ -197,13 +239,19 @@ export function renderer(canvas,month,home,positionVan,trip) {
           }
         }
       }
-      if(type==='sign')sign(seed===6?(home?'Bigård':destination.short||destination.name):remainingDistance(trip,seed))
+      if(type==='junction'){
+        for(const leg of [-74,74])rect('#51483b',leg,-69,6,71)
+        tile('#205538',-110,-109,220,58,6,'#fffce3',4)
+        c.font='800 25px system-ui, sans-serif';c.fillStyle='#fffce3';c.textAlign='center'
+        c.fillText(signs.label,0,-72,204)
+      }
+      if(type==='sign')sign(seed===6?(home?'Bigård':destination.short||signs?.destination||destination.name):remainingDistance(trip,seed))
       if(type==='hive')hive(0,0,1)
       if(type==='end'){
         if(!home && market && ['bees','yard'].includes(destination.type)){
           c.save();c.translate(-52,-3);c.scale(1.46,1.46);village();c.restore()
           hive(22,0,1.32);hive(87,0,1.32)
-          c.translate(10,-76);sign(destination.name)
+          c.translate(10,-76);sign(signs?.destination||destination.name)
         }
         else if(!home && market)fair()
         else if(!home)shopfront()
@@ -216,7 +264,7 @@ export function renderer(canvas,month,home,positionVan,trip) {
       c.restore()
     }
     const scale=Math.min(w/434,h/468)*(1-.13*Math.max(0,1-left/24))
-    const x=Math.min(w-91*scale,Math.max(91*scale,w/2+lane*width*.76))
-    positionVan({x,y:base+Math.sin(meters*1.1)*Math.min(1,speed/7),scale,brake,tilt:steer*.027})
+    const x=Math.min(w-91*scale,Math.max(91*scale,w/2+lane*width*.76+shift*width*.55))
+    positionVan({x,y:base+Math.sin(meters*1.1)*Math.min(1,speed/7),scale,brake,tilt:steer*.027+shift*.13})
   }
 }

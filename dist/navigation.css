@@ -176,3 +176,35 @@
 .master .wayfinder .wf-heading h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .master .wayfinder:not(.wf-start) .wf-heading h2{font-size:clamp(17px,4.9vw,20px)}
 @media(max-width:375px){.master .wayfinder:not(.wf-start) .wf-search span:last-child{display:none}}
+
+/* Stedsskiltet er også stoppknappen. Retningsskiltene følger bilens kjøreretning. */
+.junction-sign,.junction-panel button{
+  font:700 1rem/1.2 system-ui,sans-serif;color:#fffdf0;background:#18533e;
+  border:2px solid #fff8d9;border-radius:9px;box-shadow:0 0 0 1px #123e34,0 3px 4px #112b2360;
+  padding:.35rem .55rem;display:grid;align-content:center;justify-items:center;gap:.14rem
+}
+.junction-sign{position:absolute;z-index:4;top:9px;right:9px;width:clamp(170px,36%,280px);max-width:calc(100% - 112px)}
+.junction-sign bdi,.junction-panel bdi{max-width:100%;overflow-wrap:anywhere;line-height:1.1}
+.junction-sign span{font-size:.78rem;font-weight:600}
+.junction-sign span:first-child{color:#ffdc79;font-variant-numeric:tabular-nums}
+.junction-sign:disabled{opacity:1}
+.junction-sign[aria-pressed=true] span:last-child{color:#ffdc79}
+.junction-panel{display:flex;gap:8px;min-width:0;padding:0 2px}
+.junction-panel button{flex:1;min-width:0;min-height:54px;background:#fff2c6;color:#493515;border-color:#583f1c;box-shadow:0 2px 0 #583f1c}
+.junction-panel button.planned{background:#175284;color:white;border-color:#aaddff;box-shadow:0 0 0 1px #11395b,0 2px 0 #11395b}
+.junction-panel button[aria-pressed=true]{outline:3px solid #ef9e0c;outline-offset:1px}
+.junction-panel button:not(.planned)[aria-pressed=true]{background:#ffcc42}
+.junction-panel button:disabled{background:#e3e0d8;color:#675f57;border-color:#918477;box-shadow:none}
+.junction-panel bdi{font-size:.88rem;font-weight:600}
+.junction-panel button:focus-visible,.junction-sign:focus-visible{outline:3px dashed #bc361e;outline-offset:3px}
+@media(max-width:600px),(max-height:450px){
+  .junction-panel{gap:7px}
+  .junction-panel button{font-size:clamp(.75rem,3.45vw,.92rem);padding:.25rem .12rem;min-height:48px}
+  .junction-panel bdi,.junction-sign span{font-size:.73rem}
+  .junction-sign{padding:.25rem;font-size:.92rem}
+  .drive-view:has(.junction-panel) .drive-viewport{height:clamp(220px,42svh,390px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .junction-panel{grid-column:1/-1}
+  .drive-view:has(.junction-panel) .drive-viewport{height:calc(100svh - 186px)}
+}

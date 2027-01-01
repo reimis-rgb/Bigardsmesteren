@@ -1,0 +1,67 @@
+import {placeFor,homeId,lotId,roads,route,validPlace,tripPath,exitsAt,direction} from './places.js'
+import {lengthFor,canTravel} from './trip.js'
+import {claimIds} from './world.js'
+
+// Stedsnummeret er stabilt også når en profil flytter inn eller en leieavtale utløper.
+export function signNames(game,players,occupied){
+  const names=new Map(players.map(p=>[p.id,p.name]))
+  const mine=new Set(claimIds(game))
+  return id=>{
+    const p=placeFor(id)
+    if(p.type==='yard'){
+      const owner=mine.has(p.id)?game.playerId:occupied[p.id]
+      const name=names.get(owner)
+      if(name)return name
+      if(mine.has(p.id))return game.homeLot===p.id?'Hjemme':'Min bigård'
+      if(owner)return 'Lokal spiller'
+    }
+    if(id===homeId&&game.homeLot)return 'Midtkrysset'
+    return p.name||'Veikryss '+id
+  }
+}
+
+export function crossings(trip){
+  const path=tripPath(trip),distance=lengthFor(trip)
+  let km=0
+  return path.edges.map((edge,i)=>{
+    km+=roads[edge][2]
+    const [prev,id,next]=path.steps.slice(i,i+3)
+    const exits=exitsAt(id).filter(e=>e.to!==prev).map(({to})=>({
+      to,turn:direction(placeFor(prev),placeFor(id),placeFor(to)),planned:to===next
+    }))
+    return {id,exits,km,meters:distance*(km/path.km),last:next==null,
+      planned:exits.find(e=>e.planned)?.turn||'mål'}
+  })
+}
+
+// Vanlige kryss er også besøkssteder. På rene gjennomfartskryss velges en
+// tilgjengelig fortsettelse slik at også neste avkjøring kan velges underveis.
+function stopId(node,base){
+  if(node===lotId(base))return homeId
+  return validPlace(node)&&node!==homeId?node:null
+}
+export function turnTrip(game,trip,cross,turn){
+  if(turn===cross.planned)return trip
+  const stop=turn==='mål'
+  const exit=cross.exits.find(e=>e.turn===turn)
+  if(!stop&&!exit)return null
+  let node=stop?cross.id:exit.to
+  let to=stopId(node,trip.base)
+  if(to==null){
+    if(stop)return null
+    const onward=exitsAt(node).filter(e=>e.to!==cross.id&&route(cross.id,e.to).steps[1]===node)
+      .sort((a,b)=>a.km-b.km)
+    const onwardStop=onward.find(e=>stopId(e.to,trip.base)!=null)
+    if(!onwardStop)return null
+    node=onwardStop.to
+    to=stopId(node,trip.base)
+  }
+  const old=tripPath(trip)
+  const from=stop?old.steps[0]:cross.id
+  const extra=stop?0:route(from,node).km
+  const changed={network:2,diverted:true,base:trip.base,from,to,track:trip.track,
+    km:(trip.km??old.km)-old.km+cross.km+extra,stage:to===homeId?'home':'out',
+    market:placeFor(to).type!=='shop',basket:trip.basket,packed:trip.basket.length,meters:0,lane:0}
+  if(stop)changed.meters=lengthFor(changed)
+  return canTravel(game,changed)?changed:null
+}

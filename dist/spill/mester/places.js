@@ -126,3 +126,14 @@ export function localItem(id,item){
   if(p.type==='bees')return item?.type==='market' && item.seller===p.seller
   return p.type==='used' && isUsed(item) && item.seller===p.seller
 }
+
+// Første avkjøring etter et manuelt veivalg starter på en fysisk kartnode.
+// Node 10 er da et vanlig kryss dersom spilleren bor et annet sted.
+export const tripPath=t=>t.diverted
+  ?route(t.from,t.to===homeId?lotId(t.base):t.to)
+  :route(t.from,t.to,t.base)
+export const exitsAt=id=>adj[id]
+export function direction(a,b,c){
+  const cross=(b.col-a.col)*(c.row-b.row)-(b.row-a.row)*(c.col-b.col)
+  return cross===0?'rett':cross>0?'høyre':'venstre'
+}

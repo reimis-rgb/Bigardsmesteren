@@ -117,3 +117,11 @@ cloud.js laster Firebase på forespørsel og bruker prosjektet bigardsmesteren (
 Eksisterende lokale profiler beholdes på samme nettadresse. Ved behov kan spilleren velge «Hent gammel spillkopi fra BiControl», logge inn midlertidig med den gamle kontoen og gjenopprette den valgte kopien lokalt. legacy-backup.js gjør kun lesing av den gamle spillfilen; ingen skriv, sletting eller endring av BiControl. Deretter velges «Lagre i skyen» på den nye spillkontoen.
 
 Kjør node check.mjs. world-check.mjs dekker steds-ID-er, flere lokale profiler, ruter, økonomi, overgang fra eldre spill og fri drift. Verifiser i tillegg innlogging, skriving og gjenoppretting med en godkjent testkonto før ekstern testing.
+
+## Veikryss og skilt
+
+Den blå knappen følger ruten fra kartet. Trykk på en annen retning før krysset for å kjøre til neste besøkssted langs den veien. Du kan velge igjen i hvert kryss. Gult omriss viser valget. Trykk på samme valg igjen for å gå tilbake til ruten. Det grønne stedsnavnet kan brukes til å stoppe ved et besøkssted. På tastaturet brukes 1, 2 og 3 for venstre, rett fram og høyre, og 0 for stopp. Pilene styrer fortsatt bilen i kjørefeltet.
+
+Kryss ved en opptatt bigård viser navnet fra spillerprofilen på denne enheten. Ledige plasser viser stedsnavn. Navnene oppdateres når profiler og leieforhold endres i samme nettleser. Kartet deles ikke mellom enheter.
+
+Ved avkjøring oppdateres kjørelengden med de tilbakelagte veistykkene og den nye strekningen. Penger og arbeidstid til hjemveien må være tilgjengelig. Kjør `node junction-check.mjs` for å teste skilt, avkjøringer og turbudsjett.
