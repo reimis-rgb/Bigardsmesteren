@@ -61,7 +61,7 @@ export function mapView(g,trip,filter,api){
   const view=div('wayfinder'+(start?' wf-start':''))
   const map=div('wf-map')
   map.innerHTML=terrain()+'<svg class="wf-line" viewBox="0 0 2200 2200" aria-hidden="true"><path/><path/><path/></svg>'
-  const frame=el('div',{class:'wf-frame',tabIndex:0,role:'region','aria-label':'Spillkart. Dra eller bruk piltaster. Zoom med to fingre eller pluss og minus.'},map)
+  const frame=el('div',{class:'wf-frame',tabIndex:0,role:'region','aria-label':'Kart over Melliferadalen. Dra eller bruk piltaster. Zoom med to fingre eller pluss og minus.'},map)
   const info=div('wf-info')
   const back=btn('Tilbake',api.back,'wf-circle',icon('back'))
   const title=el('h2',{tabIndex:-1},start?api.words.choose:'Fra '+here.name)

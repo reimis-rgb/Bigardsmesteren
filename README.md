@@ -45,7 +45,7 @@ Under ti rammer med bier har kuben alltid en enkel eller isolert pakkevegg. I ny
 
 ## Kart og kjøring
 
-Spillkartet er 50 × 50 km. I veikryssene finnes 100 plasser for spillere. Ved start velger du et grønt plusstegn, sammenligner veien til en butikk eller markedet og trykker på Start her. Søk finner også plasser etter nummer, stedsnavn og spiller. Plasser med andre spillere kan besøkes. De kan ikke leies eller velges som startplass.
+Melliferadalen er 50 × 50 km. I veikryssene finnes 100 plasser for spillere. Ved start velger du et grønt plusstegn, sammenligner veien til en butikk eller markedet og trykker på Start her. Søk finner også plasser etter nummer, stedsnavn og spiller. Plasser med andre spillere kan besøkes. De kan ikke leies eller velges som startplass.
 
 Dra kartet med én finger og zoom med to fingre, musehjulet eller zoomknappene. Vis alt gir oversikt. Trykk i oversikten eller minikartet for å gå til området. Siktekorset følger valgt plass før du starter og viser hvor du er under spillet. Piltastene, +, − og Home fungerer når kartet har fokus.
 
@@ -102,7 +102,7 @@ Under Dronningavl velges morkube fra mai til juli. Kjøp Apidea, cellekopper og 
 - farm-ui.js viser bigårdene, avlsarbeidet og salgsboden. map-view.js viser leieplassene ved veikryssene.
 - farm-check.mjs tester disse reglene sammen med den eksisterende månedsplanen og lagringen.
 
-## Spillkartet
+## Melliferadalen
 
 Nytt spill krever bare et spillernavn. Du velger startplass på kartet og spiller uten tidsgrense. Pågående spill får automatisk fri drift når de åpnes. Tidligere avsluttede spill beholder resultatet. Tidligere spill finnes under Bytt spiller. Profilene deler en lokal oversikt over opptatte startplasser og leieavtaler. De har hver sin kalender, økonomi og spilltilstand. Spillerprofilen og registreringen støtter norsk, engelsk og polsk. Selve spillet har norsk tekst. Fri drift utvider kalenderen i perioder på fem år.
 

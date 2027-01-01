@@ -270,3 +270,9 @@ body.home{position:relative;isolation:isolate;overflow-x:hidden;background:#6ecb
 @media(max-width:345px) {
   .gear-table .item-icon {display:none}
 }
+
+.valley-name{display:flex;align-items:center;gap:.45rem;color:#183b45;font:800 clamp(1rem,1.6vw,1.45rem)/1.15 ui-rounded,"Trebuchet MS",system-ui,sans-serif;letter-spacing:-.035em}
+.valley-name img{width:clamp(40px,5vw,58px);height:auto;filter:drop-shadow(0 1px 1px #fff9)}
+@media(max-width:760px){
+  body:not(.home) .valley-name{font-size:0;gap:0}
+}
