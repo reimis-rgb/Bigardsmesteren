@@ -120,7 +120,9 @@ Kjør node check.mjs. world-check.mjs dekker steds-ID-er, flere lokale profiler,
 
 ## Veikryss og skilt
 
-Den blå knappen følger ruten fra kartet. Trykk på en annen retning før krysset for å kjøre til neste besøkssted langs den veien. Du kan velge igjen i hvert kryss. Gult omriss viser valget. Trykk på samme valg igjen for å gå tilbake til ruten. Det grønne stedsnavnet kan brukes til å stoppe ved et besøkssted. På tastaturet brukes 1, 2 og 3 for venstre, rett fram og høyre, og 0 for stopp. Pilene styrer fortsatt bilen i kjørefeltet.
+GPS-en viser anbefalt vei i blått. Gult viser hvilken vei bilen faktisk tar. Trykk på Venstre eller Høyre, bruk piltastene eller velg et retningsskilt før krysset. Tastene 1, 2 og 3 velger venstre, rett fram og høyre. I kryss med flere veier kjører bilen rett fram uten valg, eller venter hvis det ikke er mulig. Når det bare finnes én vei videre, følger bilen den. Ved reisemålet stopper bilen hvis du ikke aktivt kjører videre.
+
+Ved feilkjøring beregner GPS-en en ny rute til det opprinnelige målet. Hvis du vil besøke stedet du nærmer deg, trykk på det grønne stedsnavnet eller bruk 0. Hvis det ikke er nok tid eller penger til en omvei helt til målet, kan turen i stedet gå til neste stopp med dekning for retur.
 
 Kryss ved en opptatt bigård viser navnet fra spillerprofilen på denne enheten. Ledige plasser viser stedsnavn. Navnene oppdateres når profiler og leieforhold endres i samme nettleser. Kartet deles ikke mellom enheter.
 

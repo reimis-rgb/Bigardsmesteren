@@ -28,7 +28,7 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
   svg.setAttribute('viewBox','0 0 720 191')
   svg.setAttribute('preserveAspectRatio','xMidYMax slice')
   const van=makeVan(trip.basket)
-  const signs=assisted?wayfinding(trip,game,getNames,signal,draw):null
+  const signs=assisted?wayfinding(trip,game,getNames,signal,onChoice):null
   const paint=renderer(canvas,m,returning,van.position,trip,signs)
   const speed=el('strong',{},'0 km/t')
   const remaining=el('strong',{},distance+' m')
@@ -45,6 +45,16 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
   let throttleOn=!!rolling?.throttle
   const active=k=>(k==='throttle' && throttleOn) || [...keys.values(),...pedals.values()].includes(k) || (burst[k]||0)>0
   let frame=0,last=0,stopped=false,savedAt=state.meters,steer=0
+  let waiting=false
+  function onChoice(){
+    if(stopped)return
+    if(waiting&&signs.turn!=='vent'){
+      waiting=false
+      last=0
+      wake()
+    }
+    draw()
+  }
   function save() {
     if(stopped || state.meters===distance)return
     checkpoint({...trip,meters:state.meters,lane:state.lane})
@@ -71,6 +81,7 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
     const button=el('button',{class:'pedal '+cls,type:'button','aria-label':label},label)
     buttons[control]=button
     function engage() {
+      if(control==='left'||control==='right')signs?.steer(control)
       if(control==='throttle')throttleOn=true
       if(control==='brake')throttleOn=false
       burst[control]=control==='brake'?.34:.24
@@ -101,7 +112,7 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
       if(target.textContent!==title)target.textContent=title
     }
     signs?.update(state.meters)
-    guide?.draw(state.meters/distance,signs?.turn)
+    guide?.draw(state.meters/distance)
     paint(state,steer,active('brake'))
     for(const [name,button] of Object.entries(buttons))button.classList.toggle('held',active(name))
     buttons.throttle.setAttribute('aria-pressed',String(active('throttle')))
@@ -115,11 +126,16 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
       if(timer.textContent!==label)timer.textContent=label
     }
     const warn=!assisted && Math.abs(state.lane)>.68
-    buttons.left.classList.toggle('turn-now',warn && state.lane>0)
-    buttons.right.classList.toggle('turn-now',warn && state.lane<0)
+    buttons.left.classList.toggle('turn-now',signs?signs.turn==='venstre':warn && state.lane>0)
+    buttons.right.classList.toggle('turn-now',signs?signs.turn==='høyre':warn && state.lane<0)
     const needGas=!active('throttle') && !state.speed
     const recover=state.lane>0?(needGas?t('resumeLeft'):t('veerLeft')):(needGas?t('resumeRight'):t('veerRight'))
-    const tip=assisted?(needGas?'Trykk på Gass. Bilen følger blå rute. Velg et skilt for å bytte vei.':'Velg vei med skiltene eller 1, 2, 3. Trykk på stedsnavnet for å stoppe.'):warn?recover:t('pedalHelp')+(needGas?' '+t('vanHint'):'')
+    const guidance=signs?.notice||(waiting?'Velg en tilgjengelig vei med skiltene.':
+      signs?.turn==='vent'?'Velg retning før krysset. Bilen venter hvis du ikke velger.':
+      signs?.newRoute?'Gult viser veien du tar. Velg blått for å følge GPS-en.':
+      trip.via!=null&&state.meters<65?'GPS-en har funnet en ny rute. Trykk på stedsnavnet for å stoppe der.':
+      'Blått viser GPS-forslaget. Gult viser hvor du kjører. Velg med Venstre, Høyre eller skiltene.')
+    const tip=assisted?((needGas?'Trykk på Gass. ':'')+guidance):warn?recover:t('pedalHelp')+(needGas?' '+t('vanHint'):'')
     if(status.textContent!==tip)status.textContent=tip
     status.classList.toggle('on-verge',warn)
   }
@@ -151,7 +167,21 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
     for(let i=0;i<steps && state.meters<distance;i++){
       const input=getControls()
       steer=input.steer
+      const mustWait=signs?.turn==='vent'
+      if(mustWait&&signs.current.meters-state.meters<=6+state.speed**2/46){
+        input.brake=true
+      }
       Object.assign(state,driveStep(state,input,dt/steps,returning,trip))
+      if(mustWait&&state.meters>=signs.current.meters-6){
+        // Vent ved T-kryss. Ikke gjett en retning, selv ved lange bilder.
+        state.meters=Math.max(savedAt,signs.current.meters-6)
+        state.speed=0
+        waiting=true
+        last=0
+        save()
+        draw()
+        return
+      }
       if(signs && state.meters>=signs.current.meters){
         const next=signs.pass()
         if(next){
@@ -179,7 +209,10 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
     if(!keyMap[e.code])return
     if(e.code==='Space' && e.target.closest('button'))return
     e.preventDefault()
-    if(!e.repeat && ['left','right'].includes(keyMap[e.code]))burst[keyMap[e.code]]=.16
+    if(!e.repeat && ['left','right'].includes(keyMap[e.code])){
+      signs?.steer(keyMap[e.code])
+      burst[keyMap[e.code]]=.16
+    }
     if(keyMap[e.code]==='brake')throttleOn=false
     keys.set(e.code,keyMap[e.code])
     wake()

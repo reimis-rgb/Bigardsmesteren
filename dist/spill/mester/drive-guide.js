@@ -34,18 +34,16 @@ export function driveGuide(trip){
   </svg><strong></strong>`
   const dot=box.querySelector('.wf-vehicle'),label=box.querySelector('strong')
   const signs={rett:'↑',høyre:'↱',venstre:'↰',mål:'⚑'}
-  let previous,previousTurn
-  function draw(fraction,selected){
+  let previous
+  function draw(fraction){
     // GPS-visningen oppdateres i trinn på maksimalt 20 spillmeter.
     const step=Math.floor(path.km*fraction*50)
-    if(previous===step && selected===previousTurn)return
-    previousTurn=selected
+    if(previous===step)return
     previous=step
-    const {p,turn:planned,km}=along(path,fraction)
-    const turn=selected||planned
+    const {p,turn,km}=along(path,fraction)
     dot.setAttribute('cx',p.x*22);dot.setAttribute('cy',p.y*22)
     const distance=km>=1?(Math.ceil(km*10)/10).toLocaleString('nb-NO')+' km':Math.ceil(km*1000)+' m'
-    label.textContent=fraction>=1?'Framme':signs[turn]+' '+distance
+    label.textContent=fraction>=1?'Framme':'GPS '+signs[turn]+' '+distance
     label.setAttribute('aria-label',fraction>=1?'Framme':(turn==='mål'?'Mål':turn==='rett'?'Rett frem':'Sving til '+turn)+' om '+distance)
   }
   return {box,draw}

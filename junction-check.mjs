@@ -68,3 +68,29 @@ for(const [a,b] of roads)for(const [from,id] of [[a,b],[b,a]]){
 }
 assert.equal(nodes.size,121)
 console.log('Godkjent.',count,'veivalg, lokale skilt, lagring, stopp, omvei, kjøp og retur.')
+
+// Kjør feil ved Fjellby-ruten. Den valgte veien kommer før GPS-ens forslag.
+for(const base of [1,20,61]){
+  const game={...g,homeLot:base}
+  const original=travel(null,1,game)
+  const crossing=crossings(original)[0]
+  for(const exit of crossing.exits.filter(e=>!e.planned)){
+    const wrong=turnTrip(game,original,crossing,exit.turn)
+    assert.equal(wrong.to,original.to)
+    assert.equal(wrong.via,exit.to)
+    const path=tripPath(wrong)
+    assert.deepEqual(path.steps.slice(0,2),[crossing.id,exit.to])
+    assert.equal(path.steps.at(-1),1)
+    assert.equal(wrong.km,crossing.km+path.km)
+    for(let i=2;i<path.steps.length;i++)assert.notEqual(path.steps[i-2],path.steps[i])
+    assert.deepEqual(load(game,wrong),wrong)
+    assert.equal(load(game,{...wrong,via:999}),undefined)
+    const next=crossings(wrong)[0]
+    if(validPlace(next.id)&&next.id!==homeId){
+      const visit=turnTrip(game,wrong,next,'mål')
+      assert.ok(load(game,visit))
+      assert.equal(visit.km,crossing.km+next.km)
+    }
+  }
+}
+console.log('Godkjent. Feilkjøring, ny GPS-rute uten U-sving, besøk og lagring underveis.')

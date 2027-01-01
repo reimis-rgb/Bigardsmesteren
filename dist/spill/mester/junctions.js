@@ -29,7 +29,7 @@ export function crossings(trip){
     const exits=exitsAt(id).filter(e=>e.to!==prev).map(({to})=>({
       to,turn:direction(placeFor(prev),placeFor(id),placeFor(to)),planned:to===next
     }))
-    return {id,exits,km,meters:distance*(km/path.km),last:next==null,
+    return {id,prev,exits,km,meters:distance*(km/path.km),last:next==null,
       planned:exits.find(e=>e.planned)?.turn||'mål'}
   })
 }
@@ -45,6 +45,19 @@ export function turnTrip(game,trip,cross,turn){
   const stop=turn==='mål'
   const exit=cross.exits.find(e=>e.turn===turn)
   if(!stop&&!exit)return null
+  const old=tripPath(trip)
+  const driven=(trip.km??old.km)-old.km+cross.km
+  if(!stop&&!cross.last){
+    const rerouted={network:2,diverted:true,base:trip.base,from:cross.id,via:exit.to,
+      to:trip.to,track:trip.track,stage:trip.stage,market:trip.market,
+      basket:trip.basket,packed:trip.basket.length,meters:0,lane:0}
+    const path=tripPath(rerouted)
+    if(path){
+      rerouted.km=driven+path.km
+      if(canTravel(game,rerouted))return rerouted
+    }
+    // Hvis omveien til målet blir for dyr, prøv et kortere besøk med retur.
+  }
   let node=stop?cross.id:exit.to
   let to=stopId(node,trip.base)
   if(to==null){
@@ -56,11 +69,12 @@ export function turnTrip(game,trip,cross,turn){
     node=onwardStop.to
     to=stopId(node,trip.base)
   }
-  const old=tripPath(trip)
-  const from=stop?old.steps[0]:cross.id
+  // Et stopp kan ligge på startnoden etter en runde. Bruk den siste
+  // innkjøringen som avsluttet etappe, og behold hele kjørelengden.
+  const from=stop?cross.prev:cross.id
   const extra=stop?0:route(from,node).km
   const changed={network:2,diverted:true,base:trip.base,from,to,track:trip.track,
-    km:(trip.km??old.km)-old.km+cross.km+extra,stage:to===homeId?'home':'out',
+    km:driven+extra,stage:to===homeId?'home':'out',
     market:placeFor(to).type!=='shop',basket:trip.basket,packed:trip.basket.length,meters:0,lane:0}
   if(stop)changed.meters=lengthFor(changed)
   return canTravel(game,changed)?changed:null

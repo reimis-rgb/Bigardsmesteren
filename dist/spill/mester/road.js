@@ -184,12 +184,12 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
         for(let x=1.25*middle.r;x<w;x+=middle.r*.96)
           rect('#ffdb68',middle.x+side*x,middle.y,side*middle.r*.47,Math.max(1,middle.k*3))
       }
-      if(!stopping&&ahead<52){
+      if(signs.turn!=='vent'&&!stopping&&ahead<52){
         c.save()
         c.translate(middle.x,middle.y)
         c.scale(middle.r*.53,middle.r*.22)
         c.rotate(turn*Math.PI/2)
-        poly('#86e5ff',0,-1.1,.85,-.15,.33,-.15,.33,.92,-.33,.92,-.33,-.15,-.85,-.15)
+        poly('#ffcd44',0,-1.1,.85,-.15,.33,-.15,.33,.92,-.33,.92,-.33,-.15,-.85,-.15)
         c.restore()
       }
       if(ahead>2)things.push([ahead+4.8,1.48,1.26,'junction',0])

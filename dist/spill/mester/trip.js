@@ -121,9 +121,9 @@ export function validTrip(g) {
     const diverted=trip.diverted===true
     const origin=diverted?trip.from:trip.from===homeId?lotId(trip.base):trip.from
     const target=trip.to===homeId?lotId(trip.base):trip.to
-    if(trip.diverted!=null&&!diverted)return false
+    if((trip.diverted!=null||trip.via!=null)&&!diverted)return false
     if(diverted&&(!Number.isInteger(origin)||!placeFor(origin)||!Number.isSafeInteger(trip.km)||
-      !validPlace(target)||trip.km<tripPath(trip).km))return false
+      !validPlace(target)||!tripPath(trip)||trip.km<tripPath(trip).km))return false
     if((trip.base&&((!diverted&&trip.from===lotId(trip.base))||trip.to===lotId(trip.base)))||
       (!diverted&&!validPlace(trip.from))||!validPlace(trip.to)||origin===target||
       (trip.to===homeId)!==(stage==='home')||!Array.isArray(basket)||

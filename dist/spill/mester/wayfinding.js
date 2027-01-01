@@ -6,7 +6,7 @@ import {lengthFor} from './trip.js'
 const directions=[
   ['venstre','←','Venstre','1'],['rett','↑','Rett fram','2'],['høyre','→','Høyre','3']
 ]
-const arrows={venstre:'←',rett:'↑',høyre:'→',mål:'⚑'}
+const arrows={vent:'?',venstre:'←',rett:'↑',høyre:'→',mål:'⚑'}
 const span=text=>el('span',{},text)
 
 // Én skiltgruppe per veistrekning. Hent kun profildata ved start eller endring.
@@ -14,14 +14,20 @@ export function wayfinding(trip,game,getNames,signal,redraw){
   const list=crossings(trip),length=lengthFor(trip),scale=tripPath(trip).km*1000/length
   let index=list.findIndex(c=>c.meters>trip.meters)
   if(index<0)index=list.length-1
-  let names=getNames(),selected,choices
+  let names=getNames(),selected,choices,notice=''
   const name=el('bdi'),distance=span(''),caption=span('')
   const sign=el('button',{type:'button',class:'junction-sign'},distance,name,caption)
   const panel=el('div',{class:'junction-panel',role:'group','aria-label':'Velg vei i neste kryss'})
   const keys=new Map()
   function choose(turn){
-    if(signal.aborted||!choices.get(turn))return
-    selected=selected===turn?list[index].planned:turn
+    if(signal.aborted)return
+    if(!choices.get(turn)){
+      notice=choices.has(turn)?'Ikke nok tid eller penger til denne veien.':'Ingen vei til '+turn+' i neste kryss.'
+      redraw()
+      return
+    }
+    notice=''
+    selected=turn
     mark()
     redraw()
   }
@@ -35,7 +41,7 @@ export function wayfinding(trip,game,getNames,signal,redraw){
   }
   function build(){
     const c=list[index]
-    selected=c.planned
+    notice=''
     choices=new Map([['mål',turnTrip(game,trip,c,'mål')]])
     panel.replaceChildren()
     keys.clear()
@@ -50,6 +56,8 @@ export function wayfinding(trip,game,getNames,signal,redraw){
       panel.append(button)
       keys.set(key,{button,turn,title,exit})
     }
+    // GPS-en anbefaler bare en retning. Uten rattutslag kjører bilen rett fram.
+    selected=c.last?'mål':c.exits.length===1?c.planned:choices.get('rett')?'rett':'vent'
     updateNames()
     mark()
   }
@@ -71,6 +79,9 @@ export function wayfinding(trip,game,getNames,signal,redraw){
   build()
   return {
     panel,sign,
+    steer(side){choose(side==='left'?'venstre':'høyre')},
+    get notice(){return notice},
+    get newRoute(){return choices.get(selected)?.via!=null&&selected!==list[index].planned},
     key(key){
       if(key==='0'&&!sign.disabled){choose('mål');return true}
       const item=keys.get(key)
@@ -87,6 +98,7 @@ export function wayfinding(trip,game,getNames,signal,redraw){
       if(distance.textContent!==next)distance.textContent=next
     },
     pass(){
+      if(selected==='vent')throw Error('Mangler veivalg')
       const next=choices.get(selected)
       if(next!==trip)return next
       if(!list[index].last){index++;build()}

@@ -76,25 +76,26 @@ for(let j=0;j<=10;j++)for(let i=0;i<=10;i++){
 }
 // Beregn korteste vei med avstand langs de samme kurvene som tegnes på kartet.
 const cache=new Map()
-function routes(source){
-  if(cache.has(source))return cache.get(source)
+function routes(source,blocked=-1){
+  if(blocked===-1&&cache.has(source))return cache.get(source)
   const dist=nodes.map(()=>Infinity),prev=[],done=new Set()
   dist[source]=0
   while(done.size<nodes.length){
     let n=-1
     for(let i=0;i<nodes.length;i++)if(!done.has(i)&&(n<0||dist[i]<dist[n]))n=i
     done.add(n)
-    for(const {to,km,edge} of adj[n])if(dist[n]+km<dist[to]){
+    for(const {to,km,edge} of adj[n])if(edge!==blocked&&dist[n]+km<dist[to]){
       dist[to]=dist[n]+km
       prev[to]={n,edge}
     }
   }
   const table=dist.map((km,id)=>{
+    if(!Number.isFinite(km))return null
     const edges=[],steps=[id]
     for(let v=id;v!==source;v=prev[v].n){edges.unshift(prev[v].edge);steps.unshift(prev[v].n)}
     return {km,seconds:km*world.secondsPerKm,edges,steps}
   })
-  cache.set(source,table)
+  if(blocked===-1)cache.set(source,table)
   return table
 }
 export function route(from,to,home=0){
@@ -129,9 +130,26 @@ export function localItem(id,item){
 
 // Første avkjøring etter et manuelt veivalg starter på en fysisk kartnode.
 // Node 10 er da et vanlig kryss dersom spilleren bor et annet sted.
-export const tripPath=t=>t.diverted
-  ?route(t.from,t.to===homeId?lotId(t.base):t.to)
-  :route(t.from,t.to,t.base)
+// Etter en feilkjøring er første vei gitt av føreren. Finn veien videre
+// til det opprinnelige målet uten å kreve U-sving i neste kryss.
+const detours=new Map()
+export function tripPath(t){
+  if(!t.diverted)return route(t.from,t.to,t.base)
+  const goal=t.to===homeId?lotId(t.base):t.to
+  if(t.via==null)return route(t.from,goal)
+  const first=adj[t.from]?.find(e=>e.to===t.via)
+  if(!first||!validPlace(goal))return null
+  const key=[t.from,t.via,goal].join('/')
+  if(detours.has(key))return detours.get(key)
+  let rest=route(t.via,goal)
+  if(rest.steps[1]===t.from)rest=routes(t.via,first.edge)[goal]
+  if(!rest)return null
+  const km=first.km+rest.km
+  const path={km,seconds:km*world.secondsPerKm,steps:[t.from,...rest.steps],edges:[first.edge,...rest.edges]}
+  if(detours.size>=128)detours.delete(detours.keys().next().value)
+  detours.set(key,path)
+  return path
+}
 export const exitsAt=id=>adj[id]
 export function direction(a,b,c){
   const cross=(b.col-a.col)*(c.row-b.row)-(b.row-a.row)*(c.col-b.col)

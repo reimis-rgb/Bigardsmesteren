@@ -152,7 +152,7 @@
 
 .wf-gps{position:absolute;top:8px;left:8px;width:clamp(82px,24%,123px);border-radius:13px;border:2px solid #fff6d9;box-shadow:0 2px 7px #162f3350;overflow:hidden;z-index:4;pointer-events:none;background:#79ae71}
 .wf-gps svg{display:block;width:100%;height:auto}
-.wf-gps strong{display:block;background:#133e35;color:#fffce9;font:700 14px/1.65 system-ui;text-align:center}
+.wf-gps strong{display:block;white-space:nowrap;background:#133e35;color:#fffce9;font:700 14px/1.65 system-ui;text-align:center}
 .wf-frame{overflow:clip}
 .wf-map[data-level=tiny] .wf-pin .wf-caption{display:none}
 .wf-map[data-level=tiny] .wf-pin:not(.wf-goal,.wf-origin,[aria-pressed=true]){width:22px;height:22px}
@@ -169,7 +169,7 @@
 .wf-map[data-level=tiny] .wf-pin.free.wf-origin{display:flex}
 .wf-map[data-level=detail] .wf-caption{max-width:124px}
 .wf-gps svg{aspect-ratio:100/74}
-@media(max-height:450px){.wf-gps{width:78px}}
+@media(max-height:450px){.wf-gps{width:82px}}
 
 .wf-map .wf-edge[aria-pressed=false]:not(.wf-goal,.wf-origin) .wf-caption{display:none}
 .wf-map .wf-edge[aria-pressed=false]:not(.wf-goal,.wf-origin) .wf-art{opacity:.85}
@@ -208,3 +208,6 @@
   .junction-panel{grid-column:1/-1}
   .drive-view:has(.junction-panel) .drive-viewport{height:calc(100svh - 186px)}
 }
+
+.wf-gps strong{font-size:clamp(11px,2.6vw,13px)}
+@media(max-height:450px){.wf-gps strong{font-size:11px}}
