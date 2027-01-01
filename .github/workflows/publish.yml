@@ -1,0 +1,34 @@
+name: Publiser Bigårdsmesteren
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: bigardsmesteren-hosting
+jobs:
+  hosting:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test spillet
+        run: |
+          for test in *.mjs; do node "$test" || exit 1; done
+      - name: Publiser bare Hosting
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BIGARDSMESTEREN }}
+        run: |
+          if [ -z "$FIREBASE_CREDENTIALS" ]; then
+            echo "::error::Legg inn FIREBASE_SERVICE_ACCOUNT_BIGARDSMESTEREN i GitHub Actions Secrets."
+            exit 1
+          fi
+          umask 077
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$FIREBASE_CREDENTIALS" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          unset FIREBASE_CREDENTIALS
+          npx --yes firebase-tools@14 deploy --only hosting --project bigardsmesteren --non-interactive

@@ -1,0 +1,100 @@
+.outfitter .store-grid{grid-template-columns:minmax(0,1fr) minmax(270px,32%)}
+.outfitter .store-grid>*{min-width:0}
+.outfitter .shop-name>span{display:block;color:#ffefba;font-weight:600;margin-top:.18rem}
+.shop-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem;align-items:center;margin-top:.5rem}
+.shop-search input{border:1.6px solid #9a8d70;background:#fffdf5;border-radius:12px;padding:.65rem .9rem;min-width:0;min-height:46px;font-size:1rem}
+.outfitter .route-more{display:flex;align-items:center;gap:.4rem;margin:0;width:auto;justify-content:center}
+.aisles{display:flex;gap:.42rem;flex-wrap:wrap}
+.aisle{font-weight:700;font-size:.95rem;background:#fffdf5;border:1.5px solid #c9b991;border-radius:10px;padding:.5rem .72rem;min-height:42px}
+.aisle:last-child{color:#943d12;background:#ffecd2;border-color:#dea971}
+.aisle[aria-pressed=true]{color:white;background:#2c5948;border-color:#2c5948}
+.shop-count{display:flex;align-items:center;justify-content:space-between;font-size:.93rem;color:#61523d}
+.outfitter .goods[hidden],.outfitter .rack[hidden]{display:none}
+.outfitter .goods-info{min-width:0;line-height:1.22}
+.outfitter .goods-info strong{overflow-wrap:anywhere;min-height:2.5em}
+.outfitter .goods-info .goods-art{height:86px}
+.outfitter .goods-art>svg{max-width:125px}
+.outfitter .goods-info .item-frames{left:49%}
+.outfitter .goods{gap:.23rem}
+.outfitter .price-tag{margin-top:auto}
+.outfitter .price-tag s{color:#725d48;font-size:.875rem}
+.availability{text-align:center;color:#26533e;font-weight:650;font-size:.875rem}
+.availability.empty{color:#963e1f}
+.discount{position:absolute;top:3px;right:3px;pointer-events:none;border-radius:7px;background:#a33912;color:white;font-size:.86rem;font-weight:800;padding:2px 6px}
+.outfitter .quantity{margin-top:.25rem}
+.outfitter .stock-hint{line-height:1.15}
+.outfitter .receipt-items{max-height:36svh;overflow:auto;overflow-wrap:anywhere}
+.outfitter .receipt-items .pair{font-size:.92rem;align-items:start}
+.outfitter .receipt-items strong{flex-shrink:0}
+.outfitter .open-cart{display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;min-height:42px;color:#234b3c;font-weight:700;padding:.2rem 0}
+.outfitter .open-cart span{text-decoration:underline;text-underline-offset:.2rem}
+.shop-line,.gear-row,.build-choice{padding:.75rem 0;border-top:1px solid #dcd3b9}
+.master .gear-row .pair,.master .build-choice .pair{flex-wrap:wrap}
+.gear-row p,.build-choice p{margin:.35rem 0}
+.gear-row .button,.build-choice .button{margin-top:.4rem}
+.master .workshop{display:grid;gap:.6rem;min-width:0}
+.master .gear-list{display:grid;gap:.5rem}
+.master .workshop h3{margin:.5rem 0}
+.master .supply-line{font-size:.96rem}
+.master .workshop .hint,.master .gear-row .hint{font-size:.94rem}
+.master .stock-view .gear-row{padding-block:.4rem}
+.master .shop-line .pair{gap:.4rem}
+@media(min-width:788px){.outfitter .open-cart{border-top:1px solid #cebc97}}
+@media(max-width:787px){
+ .outfitter .store-grid{grid-template-columns:minmax(0,1fr)}
+ .outfitter .receipt{position:sticky;bottom:max(.4rem,env(safe-area-inset-bottom))}
+ .outfitter .open-cart{padding-inline:.25rem}
+ .outfitter .goods-info .goods-art{height:73px}
+ .aisles{gap:.35rem}
+ .aisle{font-size:.9rem;min-height:40px;padding:.39rem .54rem}
+ .outfitter .route-more{font-size:.93rem;padding:.5rem .65rem}
+ .shop-search input{padding:.5rem .6rem}
+ .shop-count{font-size:.875rem}
+ .outfitter .storefront{gap:.5rem}
+ .outfitter .shop-name>span{font-size:.88rem}
+ .outfitter .goods-info strong{font-size:.94rem}
+}
+@media(max-width:365px){.outfitter .route-more .tool-icon{display:none}.outfitter .goods-info strong{font-size:.9rem}.outfitter .quantity{grid-template-columns:38px minmax(17px,1fr) 38px}.outfitter .storefront{padding-inline:.45rem}}
+@media(max-width:787px){
+ .outfitter .store-grid{display:block;min-width:0}
+ .outfitter .receipt{margin-top:1rem}
+ .outfitter .rack{margin-bottom:1rem}
+}
+@media(min-width:788px){
+ .outfitter .receipt{gap:.65rem}
+ .outfitter .open-cart strong{display:none}
+ .outfitter .open-cart{justify-content:center;min-height:36px;border:0}
+}
+
+/* Kassa og hjemturen er separate, også når kurven ligger nederst på mobilen. */
+.shop-actions{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:.55rem;align-items:stretch}
+.master .shop-actions .button{min-height:48px;font-size:1rem;line-height:1.12;padding:.5rem .25rem;margin:0;white-space:normal}
+.master .shop-actions .pay:disabled{background:#ede9d8;color:#746e5c;border-color:#bbb69f;box-shadow:0 3px #b8ae95;opacity:1}
+.master .shop-actions .pay:disabled+.shop-home{background:#ffcb48;color:#422810}
+.car-summary{font-weight:700;color:#215741;background:#e2f1dc;border-radius:.6rem;font-size:.9rem;padding:.35rem .65rem}
+.car-summary:empty{display:none}
+.delivery-lines{display:grid;gap:.45rem;overflow-y:auto;max-height:36dvh;overscroll-behavior:contain}
+.delivery-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:.6rem;background:#fff4d3;padding:.42rem .55rem;border-radius:12px;font-size:.96rem}
+.delivery-row>span{overflow-wrap:anywhere;font-weight:650}
+.delivery-row>strong{color:#215741;white-space:nowrap}
+.master dialog .delivery-row .goods-art,.delivery-row .cargo-mark{height:46px;width:50px;margin:0;display:grid;place-items:center}
+.warehouse-shelves{background:#fffdf4;border:1px solid #cdbf99;border-radius:15px;padding:14px;min-width:0}
+.warehouse-shelves h3{font-size:1.15rem;color:#234d39;margin:0 0 .7rem;scroll-margin-top:1rem;outline:none}
+.shelf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:.65rem}
+.shelf-card{display:flex;align-items:center;gap:.55rem;border-radius:12px;background:linear-gradient(160deg,#fff5ce,#f4e7c9);border:1px solid #e6d4a9;box-shadow:0 3px #c9a562;padding:.5rem .65rem;min-width:0}
+.shelf-card .goods-art{width:64px;height:60px;flex:none}
+.shelf-info{display:grid;gap:3px;overflow-wrap:anywhere;text-align:left}
+.shelf-info>strong{line-height:1.2}
+.shelf-info span{color:#255839;font-weight:720;font-size:.93rem}
+.shelf-info small{color:#645337;font-size:.83rem}
+@media(max-width:787px){
+  .master .outfitter .receipt{padding-bottom:.7rem}
+  .outfitter .car-summary{font-size:.83rem;padding:.25rem .5rem}
+  .outfitter .open-cart{min-height:38px}
+  .master .shop-actions .button{font-size:clamp(.9rem,4.3vw,1.05rem)}
+  .delivery-row{gap:.4rem;font-size:.9rem}
+}
+@media(min-width:788px){
+  .master .outfitter .receipt{gap:.54rem}
+  .outfitter .receipt-items{max-height:clamp(60px,100dvh - 395px,36svh)}
+}

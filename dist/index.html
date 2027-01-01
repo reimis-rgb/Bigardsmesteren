@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#85d4f4">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Bygg opp egne bigårder i Fjordland og spill uten tidsgrense.">
+  <title>Bigårdsmesteren · Fjordland</title>
+  <link rel="icon" href="./spill/mester/kube.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./spill/mester/spill.css">
+  <link rel="stylesheet" href="./standalone.css">
+  <link rel="stylesheet" href="./trip.css">
+  <link rel="stylesheet" href="./rooms.css">
+  <link rel="stylesheet" href="./market.css">
+  <link rel="stylesheet" href="./map.css">
+  <link rel="stylesheet" href="./atlas.css">
+  <link rel="stylesheet" href="./shop.css">
+  <link rel="stylesheet" href="./farm.css">
+  <link rel="stylesheet" href="./world.css">
+  <link rel="stylesheet" href="./navigation.css">
+  <link rel="stylesheet" href="./inspection.css">
+  <script type="module" src="./spill/mester/spill.js"></script>
+</head>
+<body class="master home">
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="0 0 42 42" aria-hidden="true">
+        <g stroke="#44301e" stroke-width="2.6" stroke-linejoin="round">
+          <path fill="#ffb623" d="M12 3 21 8v10l-9 5-9-5V8Z"/>
+          <path fill="#ffe478" d="M30 3 39 8v10l-9 5-9-5V8Z"/>
+          <path fill="#ff971d" d="M21 18 30 23v10l-9 5-9-5V23Z"/>
+        </g>
+      </svg>Fjordland
+    </div>
+    <h1><span>Bigårdsmesteren</span></h1>
+    <button id="show-rules" aria-label="Spilleregler" type="button" title="Spilleregler">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7.9 8c0-5.8 9.1-5.4 8.6.1-.3 3.1-4.5 3.2-4.5 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="12" cy="19.1" r="1.8" fill="currentColor"/>
+      </svg>
+    </button>
+  </header>
+  <main class="shell"><noscript>Slå på JavaScript for å spille Bigårdsmesteren.</noscript></main>
+  <footer><span id="save" role="status"></span></footer>
+  <dialog id="game-dialog" aria-labelledby="dialog-heading"></dialog>
+</body>
+</html>

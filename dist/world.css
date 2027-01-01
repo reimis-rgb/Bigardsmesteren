@@ -1,0 +1,49 @@
+.route-price{display:grid;gap:.35rem;min-width:0;font-size:.95rem;color:#26472c}
+.route-price select{width:100%;min-width:0;padding:.5rem 1.5rem .5rem .5rem}
+.lot-key{display:flex;gap:.72rem;justify-content:space-around;font-size:.9rem;flex-wrap:wrap}
+.lot-key>*:before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.28em;background:#126447}
+.lot-key span:nth-child(2):before{background:#ffbc35}
+.lot-key span:last-child:before{background:#305781}
+.master .county .pin.lot{display:grid;place-items:center;justify-content:center;min-width:0;min-height:0;width:clamp(23px,min(7.8cqw,7.5cqh),42px);aspect-ratio:1;border-radius:50%;border:1.6px solid white;background:#17664d;color:white;box-shadow:0 2px 2px #26352285;font-size:clamp(.72rem,min(3.2cqw,3cqh),1.04rem);font-weight:750}
+.master .county .pin.lot[hidden]{display:none}
+.master .county .pin.lot.mine{background:#ffc64c;color:#462710;border-color:#4b310e}
+.master .county .pin.lot.taken{background:#305781}
+.master .county .pin.lot[aria-pressed=true]{outline:3px solid #583315;background:#ffedaa;color:#463012}
+.master .county .pin.lot:focus-visible{outline:3px solid white}
+.master .itinerary{min-width:0}
+.master .map-top h2{font-size:1.13rem;white-space:nowrap}
+@media(max-width:787px){
+ .master .itinerary{gap:.33rem;padding:.46rem}
+ .master .route-price{font-size:.89rem;gap:.2rem}
+ .master .route-price select{padding-block:.25rem}
+ .master .itinerary .destination-text .map-art,.master .itinerary .destination-text .stand-picture{display:none}
+ .master .map-top h2{font-size:.96rem}
+ .master .map-top strong{font-size:.88rem}
+ .master .road-atlas{min-height:710px}
+ .master .itinerary .destination-text{font-size:.87rem}
+}
+.player-form,.player-form label{display:grid;gap:.6rem;min-width:0}
+.player-form :is(input,select),.master dialog select{width:100%;min-width:0;padding:.7rem;border:1.5px solid #b9ac88;border-radius:.65rem;background-color:white;font:inherit;color:#352b18}
+.player-form label{font-weight:700}
+.player-form p:empty,.master dialog p:empty{display:none}
+.master .player-row{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.master .player-row[aria-pressed=true]{background:#d8efde}
+.start-map{position:relative;width:100%;aspect-ratio:1;isolation:isolate;border-radius:14px;overflow:hidden;border:2px solid #584124;background:#b5d886}
+.start-map svg{position:absolute;inset:0;width:100%;height:100%}
+.start-map button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:7.7%;aspect-ratio:1;border-radius:50%;padding:0;background:#145940;color:#fff;border:1px solid white;font-weight:800;font-size:clamp(.68rem,3.1vw,.85rem);box-shadow:0 1px 2px #29342275}
+.start-map button[aria-pressed=true]{background:#ffd439;color:#302214;outline:3px solid #4c3011;z-index:2}
+.start-map button:disabled{background:#29558c;opacity:1}
+.master .welcome .button.player-link{padding:.4rem .2rem;min-height:40px;font-size:1rem}
+.master .welcome .button.player-link:before{display:none}
+.master .welcome .panel{overflow-wrap:anywhere}
+@media(min-width:761px) and (min-aspect-ratio:801/1000){
+ .master .welcome .panel{max-height:calc(100dvh - 7rem);overflow:auto}
+}
+.master .map-window .pin.near-home{background:#173e68;border:2px solid white;box-shadow:0 2px 3px #45371980;width:26px;min-height:26px;height:26px;border-radius:50%;color:white;font-size:1.2rem;line-height:1;font-weight:bold;justify-content:center;z-index:1}
+.master .map-window .pin.near-home.origin{z-index:0;pointer-events:none}
+.master .map-window .pin.near-home[aria-pressed=true]{z-index:3;outline:3px solid #ffda45}
+.master .map-window .pin.near-home:not(.origin){z-index:2}
+.master .map-window .pin:not(.near-home)[aria-pressed=true]{z-index:4}
+.master .map-window .pin.near-home.origin:not([hidden]){transform:translate(-50%,-50%) translateY(2.5rem)}
+.master .map-window .pin.near-home.origin:after{content:"";height:1.8rem;position:absolute;bottom:100%;border-left:2px dotted #173e68}
+.master .pin .pin-tag span{white-space:nowrap}

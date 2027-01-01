@@ -1,0 +1,175 @@
+/* Veien og butikken bruker samme spillflate som bigården. */
+.master.on-trip .shell{width:min(960px,100% - 2rem);padding:1rem 0 0}
+.master.on-trip footer{padding-top:.9rem;padding-bottom:1rem}
+.drive-view,.store-view{display:grid;gap:.8rem;min-width:0}
+.drive-view{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.route-title,.road-hud,.drive-controls,.steering,.pedals,.truck-load,.storefront,.shop-budget{display:flex;align-items:center;gap:.65rem}
+.route-title,.drive-controls,.storefront,.road-hud{justify-content:space-between}
+.route-title{min-height:2.7rem}
+.route-title h2{font-size:clamp(1.34rem,3vw,1.8rem)}
+.master .route-title .flat{padding:.35rem 0;min-height:2.5rem}
+.road-hud{color:#fffbea;background:#244f40;border:2px solid #163f30;box-shadow:0 3px 0 #153428;
+ margin-bottom:2px;border-radius:14px;padding:.7rem 1rem;font-variant-numeric:tabular-nums}
+.road-hud strong{white-space:nowrap;min-width:4.7rem;font-size:1.04rem}
+.road-hud strong:last-child{text-align:right}
+.road-hud progress{appearance:none;flex:1;min-width:0;width:100%;height:.7rem;border:0;border-radius:12px;overflow:hidden;background:#163b31;box-shadow:0 1px 0 #fff3}
+.road-hud progress::-webkit-progress-bar{background:#163b31}
+.road-hud progress::-webkit-progress-value{background:#ffcf47;border-radius:12px}
+.road-hud progress::-moz-progress-bar{background:#ffcf47;border-radius:12px}
+.drive-viewport{height:clamp(280px,52svh,525px);position:relative;overflow:hidden;border:2px solid var(--line);
+ background:#91c953;border-radius:18px;isolation:isolate;box-shadow:0 3px 0 #48331b2e}
+.drive-horizon,.drive-viewport canvas,.drive-horizon svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.drive-horizon{height:34.5%;background:#a2e3ff;overflow:hidden}
+.drive-viewport canvas{z-index:1}
+.drive-controls{padding-top:.25rem;touch-action:none}
+.pedal{display:grid;place-items:center;min-height:64px;border:2px solid #4d341e;
+ color:#362616;background:linear-gradient(#fffef4,#f8eaca);font-size:1.05rem;font-weight:800;
+ width:clamp(100px,12vw,140px);box-shadow:0 4px 0 #4d341e,inset 0 3px 0 #fff8;
+ touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:16px;padding:.55rem .25rem}
+.pedal.held,.pedal:active{transform:translateY(3px);box-shadow:0 1px 0 #443116,inset 0 2px 6px #0002;filter:brightness(.93)}
+.pedal.brake{background:linear-gradient(#ffe1bc,#fd9f79)}
+.pedal.accelerator{background:linear-gradient(#ffdd50,#ffad20);box-shadow:0 4px 0 #4d341e,inset 0 3px #fff492,inset 0 -3px #ea8d0b}
+.pedal.accelerator.held{box-shadow:0 1px 0 #443116,inset 0 2px 6px #0002}
+.road-tip{color:#514e41;text-align:center;padding-top:4px;line-height:1.45}
+.road-tip.on-verge{color:#942f16;font-weight:750}
+.drive-controls.parked{justify-content:center}
+.master .enter-shop{min-height:55px;width:min(100%,410px);font-size:1.2rem}
+.truck-load{padding:.7rem 1rem;flex-wrap:wrap;border:1px solid #d6c499;background:#fff5da;border-radius:.9rem}
+.truck-load strong{color:var(--primary-variant)}
+.storefront{border-radius:15px 15px 10px 10px;padding:1rem 1.3rem 1.7rem;position:relative;
+ border:3px solid #633719;background:#2c5948;color:#fff4d4;box-shadow:0 3px 0 #5c371a}
+.storefront:after{content:"";position:absolute;inset:auto -3px -7px;height:20px;
+ background:repeating-linear-gradient(90deg,#ffca46 0 32px,#fff6cf 32px 64px);
+ border:2px solid #56331d;border-radius:4px 4px 9px 9px;box-shadow:inset 0 -6px #753d2021,0 3px 0 #47301742}
+.storefront h2{font-size:clamp(1.6rem,3.8vw,2.1rem);color:#fff3cb;text-shadow:0 2px #402d1b}
+.shop-budget{font-size:1rem;flex-wrap:wrap}
+.shop-budget>.pair{gap:.7rem}
+.shop-budget strong{white-space:nowrap;color:#fff9e7}
+.shop-budget>strong{padding-left:.9rem;border-left:1px solid #fff6}
+.store-grid{display:grid;grid-template-columns:1fr minmax(270px,32%);gap:1rem;align-items:start}
+.rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 10px;
+ padding:15px 10px 20px;border-radius:12px;border:3px solid #663a1e;
+ background:repeating-linear-gradient(90deg,#b9713b 0 29px,#b06a37 29px 35px,#a9602e 35px 38px,#965027 38px 40px);
+ box-shadow:inset 0 6px #5f310f38,inset 0 -8px #f4ba6d,0 4px 0 #573817}
+.goods,.shelf-note{min-width:0;position:relative;background:#fff5d5;border:2px solid #663b1e;
+ border-radius:13px;box-shadow:0 4px #79421f,0 7px #f7be76,0 10px #6c3e21;
+ padding:.5rem .55rem .6rem;display:flex;flex-direction:column;align-items:stretch;gap:.32rem}
+.goods.picked{background:#f0fff2;border-color:#215c44}
+.goods-info{display:grid;justify-items:center;gap:.18rem;border:0;padding:0;background:transparent;font-size:1rem}
+.goods-info strong{line-height:1.14;min-height:2.28em;display:grid;align-content:center}
+.goods-info:hover strong{text-decoration:underline}
+.goods-art{height:clamp(74px,10.5svh,110px);width:100%;display:grid;place-items:center;position:relative}
+.goods-art svg,.goods-art svg.item-icon{position:absolute;display:block;width:100%;height:100%;transition:transform .17s ease}
+.goods-art .item-frames{height:48%!important;left:48%;top:48%;width:48%!important;transform:rotate(8deg)}
+.goods-art .item-hives{left:-8%}
+.goods-info:hover svg:first-child{transform:translateY(-3px)}
+.goods-art .item-extractor{height:95%;top:2.5%}
+.master dialog .goods-art{height:8.5rem;width:10rem;margin:1rem auto}
+.price-tag{display:flex;align-items:center;gap:.15rem .5rem;justify-content:center;flex-wrap:wrap}
+.price-tag strong{font-size:1rem;color:#70400e}
+.price-tag span{font-size:.875rem;color:#62513b;white-space:nowrap}
+.quantity{display:grid;grid-template-columns:44px minmax(20px,1fr) 44px;gap:2px;
+ align-items:center;text-align:center;max-width:175px;width:100%;margin-inline:auto}
+.quantity button{display:grid;place-content:center;background:#ffca3b;color:#3e2c14;border:2px solid #543319;border-radius:11px;
+ box-shadow:0 2px #543319;font-size:1.43rem;font-weight:800;line-height:1;min-height:43px;padding:0;touch-action:manipulation}
+.quantity button:first-child{background:#fffaf0}
+.quantity button:active:enabled{transform:translateY(2px);box-shadow:none}
+.quantity button:disabled{background:#efe8d8;border-color:#d6cbb2;color:#8f8778;box-shadow:0 2px #d6cbb2}
+.stock-hint{font-size:.875rem;font-weight:650;text-align:center;color:#824014;line-height:1.18;padding-top:.12rem}
+.shelf-note{background:#244c42;color:#fff8dc;justify-content:center;padding:.5rem .7rem;gap:.55rem;text-align:center}
+.shelf-note>.tool-icon{width:2.3rem;height:2.3rem;margin-inline:auto;color:#ffdd79}
+.shelf-note>strong{border-bottom:1px solid #fff5;padding-bottom:.6rem;line-height:1.25}
+.master .shelf-note .pair{font-size:.94rem;flex-wrap:wrap;gap:.1rem}
+.receipt{position:sticky;top:.7rem;display:grid;gap:1rem;padding:1rem 1rem 1.25rem;border-radius:14px;border:2px solid #614024;background:#fffdf3;box-shadow:0 3px #58391a}
+.receipt>.pair>strong{color:#315846}
+.receipt-items,.receipt-total{border-top:2px dashed #d9c9ae;display:grid;gap:.55rem;padding-top:.75rem}
+.receipt-items strong,.receipt-total strong{white-space:nowrap}
+.receipt-items .pair{font-size:.94rem}
+.receipt-total .pair:first-child{font-size:1.12rem;font-weight:800}
+.master .pay{min-height:3.25rem}
+.cart-notice{margin:0;color:#8c3717;font-weight:650;font-size:.95rem;line-height:1.22}
+.cart-notice:not(.problem){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.open-cart{display:none}
+@media(min-width:788px) and (max-width:900px){
+ .store-grid{grid-template-columns:1fr 250px;gap:.7rem}
+ .goods,.shelf-note{padding:.5rem .3rem .6rem}
+}
+@media(max-width:787px){
+ .master.on-trip .shell{width:calc(100% - 1.25rem);max-width:620px;padding-top:.5rem}
+ .drive-view,.store-view{gap:.6rem}
+ .drive-viewport{height:clamp(250px,min(51svh,105vw),460px)}
+ .drive-horizon svg{width:100%}
+ .drive-controls{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+ .drive-controls.parked{display:flex}
+ .steering,.pedals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38rem}
+ .pedal{width:100%;font-size:clamp(.875rem,4.1vw,1.1rem);border-radius:13px;min-height:64px}
+ .road-hud{padding:.54rem .75rem;gap:.38rem}
+ .road-hud strong{font-size:1rem;min-width:4.2rem}
+ .road-tip{font-size:.925rem;padding:.3rem .45rem 0}
+ .storefront{padding:.7rem .75rem 1.35rem}
+ .storefront h2{font-size:clamp(1.2rem,5.9vw,1.7rem)}
+ .shop-budget{display:grid;gap:0;justify-items:end}
+ .master .shop-budget .pair {font-size:.95rem;display:grid;justify-items:end;gap:0}
+ .shop-budget .pair span{font-size:.875rem}
+ .shop-budget>strong{border:0;font-size:.925rem}
+ .store-grid{grid-template-columns:1fr;gap:.75rem}
+ .rack{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 7px 17px;gap:14px 8px}
+ .goods,.shelf-note{padding:.35rem .35rem .52rem}
+ .goods-art{height:clamp(64px,9svh,90px)}
+ .goods-info,.price-tag strong{font-size:.965rem}
+ .goods-info strong{min-height:2.1em}
+ .quantity{grid-template-columns:42px minmax(20px,1fr) 42px}
+ .quantity button{min-height:42px}
+ .receipt{top:auto;bottom:max(.4rem,env(safe-area-inset-bottom));z-index:3;gap:.12rem;padding:.2rem .75rem .85rem}
+ .receipt>.receipt-items,.receipt>.receipt-total,.master .receipt>.pair{display:none}
+ .open-cart{display:flex;align-items:center;justify-content:space-between;background:none;border:0;
+   font-weight:750;padding:.4rem 0;color:#215442;min-height:42px}
+ .open-cart span{text-decoration:underline;text-underline-offset:.2rem;font-size:1.04rem}
+ .open-cart strong{font-size:.95rem}
+ .cart-notice.problem{padding:.2rem 0 .55rem}
+ .master .pay{min-height:2.9rem}
+}
+@media(min-width:535px) and (max-width:787px){.rack{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:520px) and (orientation:landscape){
+ .on-trip header{display:none}
+ .master.on-trip .shell{width:min(95%,760px);padding-top:.25rem;max-width:none}
+ .drive-view{grid-template-columns:1fr 1fr;gap:.4rem}
+ .drive-viewport{height:calc(100svh - 126px);min-height:160px;grid-column:span 2}
+ .drive-controls,.road-tip,.truck-load{grid-column:span 2}
+ .pedal{min-height:52px}
+ .route-title h2{font-size:1.2rem}
+ .road-hud{padding:.35rem}
+ .master .route-title .flat{font-size:.875rem}
+}
+.master .drive-horizon .mountains{z-index:0;height:100%}
+.pedal.turn-now{background:#ffe488;outline:3px solid #cb571c;outline-offset:1px}
+.pedal.accelerator[aria-pressed=true]{color:white;background:#23614c;box-shadow:inset 0 2px 6px #0003,0 1px #463525;border-color:#173629}
+
+/* Bilen følger veien. Hele bakparten fungerer som hornknapp. */
+.bee-van{
+  display:block;position:absolute;inset:0 auto auto 0;z-index:2;
+  margin:0;padding:0;border:0;background:transparent;overflow:visible;
+  transform-origin:50% 94%;touch-action:manipulation;will-change:transform;
+  -webkit-tap-highlight-color:transparent;border-radius:20%;
+}
+.bee-van svg{display:block;width:100%;height:auto;pointer-events:none}
+.bee-van:focus-visible{outline:3px solid #fff4bc}
+.bee-van.braking .van-brakelight{fill:#fff69b;filter:drop-shadow(0 0 5px #ff1800)}
+.horn-bubble{
+  pointer-events:none;position:absolute;bottom:104%;left:50%;transform:translateX(-50%);
+  color:#442808;background:#fff9da;border:2px solid #412b1a;border-radius:20px;
+  padding:.32em .8em;white-space:nowrap;box-shadow:0 3px 0 #412b1a;
+  font-size:clamp(.94rem,3vw,1.3rem);font-weight:900;visibility:hidden;
+}
+.horn-bubble::after{content:'';position:absolute;top:100%;left:45%;background:#fff9da;
+  width:12px;height:12px;border:solid #412b1a;border-width:0 2px 2px 0;transform:translateY(-42%) rotate(45deg)}
+.honking .horn-bubble{visibility:visible}
+@media(prefers-reduced-motion:no-preference){
+ .honking .horn-bubble{animation:honk .8s ease-out both}
+ @keyframes honk{
+   0%{opacity:0;transform:translate(-50%,25%) scale(.6)}
+   15%,40%{opacity:1;transform:translate(-50%,0) scale(1.09)}
+   24%,64%{opacity:1;transform:translate(-50%,0) scale(1)}
+   100%{opacity:0;transform:translate(-50%,-40%)}
+ }
+}

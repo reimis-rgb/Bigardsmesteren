@@ -1,0 +1,32 @@
+#game-dialog:has(.inspection){width:min(540px,100% - 1rem);max-height:94dvh}
+#game-dialog:has(.inspection) h2{font-size:clamp(1.08rem,4.6vw,1.35rem)}
+.inspection{display:grid;gap:.72rem;clear:both;min-width:0;grid-template-columns:minmax(0,1fr)}
+.inspection .button{font-size:.96rem}
+.inspection .tools{display:flex;gap:.45rem;flex-wrap:wrap}
+.inspection .tools button{padding-inline:.35rem;font-size:.9rem}
+.comb-meta,.comb-line{display:flex;align-items:center;justify-content:space-between;gap:.25rem;flex-wrap:wrap}
+.comb-meta,.comb-info,.comb-warn{padding:.6rem .8rem;border-radius:.7rem;background:#e1efdd;color:#234b37;font-size:.95rem}
+.comb-warn{background:#ffe7ae;color:#642b0d}
+.comb-line{font-size:.94rem}
+.comb-top{position:relative;aspect-ratio:1;width:min(100%,44dvh,430px);margin:auto;box-shadow:0 4px 0 #634123,0 9px 16px #50300b2b;border-radius:5px;overflow:hidden}
+.comb-top.comb-mini{max-width:235px}
+.comb-top canvas,.comb-face canvas{width:100%;height:auto;display:block}
+.comb-targets{position:absolute;inset:6% 5.555%;display:grid;grid-template-columns:repeat(10,1fr)}
+.inspection .comb-hit{min-width:0;padding:0;min-height:0;background:transparent;border-radius:3px;touch-action:manipulation}
+.inspection .comb-hit:is(:focus-visible,:hover,:active){box-shadow:inset 0 0 0 3px #fff8d3;background:#ffd67344;outline-offset:-5px}
+.comb-face{margin:.1rem -.35rem;animation:comb-lift .22s ease-out;filter:drop-shadow(0 5px 3px #512a1126)}
+.comb-face.turned{animation:comb-turn .26s ease-out}
+@keyframes comb-lift{from{opacity:.35;transform:translateY(14px) scale(.90)}}
+@keyframes comb-turn{from{transform:perspective(800px) rotateY(-85deg)}}
+@media(prefers-reduced-motion:reduce){.comb-face,.comb-face.turned{animation:none}}
+.comb-key,.comb-key span{display:flex;align-items:center;gap:.35rem}
+.comb-key{flex-wrap:wrap;gap:.4rem 1rem;font-size:.9rem}
+.comb-key i{width:1rem;height:1rem;border:1px solid #703d1c;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.comb-summary{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:.9rem}
+.comb-summary>div+div{border-left:1px solid var(--border)}
+.comb-summary strong{display:block;font-size:1.3rem;color:#214938}
+.comb-options{border-block:1px solid var(--border);padding-bottom:.25rem}
+.comb-swaps{display:grid;gap:.6rem}
+@media(max-width:365px){#game-dialog:has(.inspection){padding:.7rem}.inspection .tools button{font-size:.875rem;padding-inline:.25rem}}
+.comb-face.enlarged{overflow:auto;max-height:45dvh;overscroll-behavior:contain;border:1px solid var(--border)}
+.comb-face.enlarged canvas{width:215%;max-width:none;touch-action:pan-x pan-y}

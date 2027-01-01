@@ -1,0 +1,108 @@
+/* To rom, to reisemål og to verktøy. */
+.master .yard-tools .button:nth-child(n){grid-column:span 3;flex-direction:row;gap:.45rem}
+.master .yard-tools .button:nth-child(4){background:#ffdf89}
+.master .yard-tools .button:nth-child(3):hover,.master .yard-tools .button:nth-child(4):hover{background:#ffecaf}
+.market-view{display:grid;gap:.75rem}
+.fair-top,.market-budget,.market-nav,.market-actions,.grade-result,.merchant{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.fair-top{background:#245849;color:#fff4d4;border:2px solid #553512;border-radius:14px;box-shadow:0 3px #553512;padding:.66rem 1rem}
+.fair-top h2{color:#fff3cb;font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.04em}
+.market-budget{flex-wrap:wrap;font-size:1rem}
+.market-budget span{white-space:nowrap;color:#fff}
+.market-nav{display:grid;grid-template-columns:repeat(3,1fr)}
+.market-nav .button{color:#215442;padding:.5rem}
+.fair-tip{font-weight:600;color:#47442e;text-align:center;padding-top:.12rem;text-wrap:balance}
+.fairground,.little-fair{isolation:isolate;position:relative;overflow:hidden;border:2px solid #57351b;border-radius:18px;background:#95c254;box-shadow:0 3px 0 #533014}
+.fairground.winter{background:#d8ecf8}
+.fairground.spring{background:#b0d775}
+.fairground.autumn{background:#e5b356}
+.fair-scene{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.fair-scene .bunting{display:block;width:100%;position:absolute;top:0;left:0}
+.fair-scene .mountains{left:0}
+.stands{padding:14% 2.4% 2%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:1.55%;row-gap:.64rem;
+  background:linear-gradient(transparent 25%,#fffff00f 42%,#53551118)}
+.stall{position:relative;background:transparent;border:0;border-radius:10%;color:#51290e;display:block;padding:0 0 1.65rem;min-width:0;line-height:1.15;container-type:inline-size}
+.stand-picture,.stand-picture svg{display:block;width:100%;height:auto}
+.stall .fair-logo{display:none}
+.stall strong{position:absolute;inset:auto 16.8% calc(1.65rem + 6.6cqw);font-size:clamp(.875rem,9.3cqw,1.42rem);line-height:14cqw;letter-spacing:-.035em;font-weight:850;white-space:nowrap;text-align:center}
+.stall:hover .stand-picture,.stall:focus-visible .stand-picture{filter:brightness(1.1) drop-shadow(0 3px 3px #38421555)}
+.stall:hover strong{text-decoration:underline}
+.stall:focus-visible{outline-offset:0}
+.stall:active{transform:translateY(2px)}
+.found-goods{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max-content;max-width:107%;font-weight:700;background:#215340;border:1.5px solid #1b4336;color:#fffbdf;border-radius:8px;line-height:1.12;padding:.19rem .34rem;font-size:.875rem;box-shadow:0 2px #143521}
+.found-goods:empty{display:none}
+.little-fair{display:flex;align-items:end;gap:0;clear:both;padding:15% 1.5% 1%}
+.little-fair .stand-picture{width:33.33%}
+.merchant{clear:both;justify-content:flex-start;background:#fff2c7;border-radius:12px;padding:.6rem 1rem .5rem .5rem}
+.merchant .stand-picture{width:34%;flex-shrink:0}
+.merchant p{font-size:1rem;font-weight:650}
+.market-link{justify-content:center;align-items:center;gap:.4rem;background:#fff2b0;line-height:1.22}
+.market-link .stand-picture{width:80%;max-width:9.6rem}
+.market-link:hover{background:#fffad6}
+.market-link>span:last-child{font-size:.92rem}
+.market-pay{position:sticky;z-index:2;bottom:max(.5rem,env(safe-area-inset-bottom));display:grid;gap:.4rem;padding:.68rem .8rem .85rem;
+  background:var(--surface);border:2px solid var(--line);border-radius:16px;box-shadow:0 3px var(--line),0 -6px 12px #36230020}
+.market-pay .button{min-height:50px}
+.market-actions .button.primary{flex:1}
+.market-status{font-size:1rem;font-weight:650;color:#284f3e;text-align:center}
+.market-status:empty{display:none}
+.season-list,.journal,.offer,.market-item,.pick-result,.book-line,.queen-info,.queen-news{display:grid;gap:.55rem;clear:both}
+.season-list>div{display:flex;align-items:center;justify-content:space-between;gap:.4rem;border-bottom:1px solid var(--border);padding:.28rem 0 .45rem}
+.season-list strong,.offer .pair strong:last-child{white-space:nowrap}
+.for-sale{color:#166749}
+.for-sale span:before{content:'✓ ';font-weight:800}
+.later{color:#605443}
+.master dialog .offer,.queen-info,.queen-news{border:1px solid #dbc492;background:#fff4d4;padding:.8rem;border-radius:13px}
+.master dialog .offer{background:#fffaf0;gap:.52rem}
+.master dialog .offer .pair{align-items:flex-start;color:#244d3b}
+.master dialog .pick-result{gap:.9rem}
+.master dialog label:has(select){display:grid;gap:.35rem}
+.book-line,.market-item{padding:.72rem 0;border-bottom:1px solid #ccbb92;gap:.24rem}
+.market-item .button{padding:.25rem .4rem}
+.book-line>span,.grade-result.pending span{color:#5d4b31;font-size:.94rem}
+.book-line>strong{color:#214b3b}
+.grade-result{flex-wrap:wrap;gap:.25rem .55rem}
+.grade-stars{letter-spacing:.065em;color:#a15706;font-size:1.2rem}
+.grade-result.pending{color:#744514}
+.master .queen-news h3{color:#225a47;font-size:1.18rem}
+@media(min-width:788px){
+ .market-view{grid-template-columns:1fr auto;align-items:center}
+ .fair-top,.fairground,.market-pay{grid-column:1/-1}
+ .fair-tip{grid-column:1;grid-row:2;text-align:left}
+ .market-nav{grid-row:2;grid-column:2;display:flex}
+ .market-nav .button{padding-inline:.75rem}
+ .market-actions{justify-content:center}
+ .market-actions .button.primary{max-width:50%}
+}
+@media(max-width:787px){
+ .market-view{gap:.62rem}
+ .stands{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:17%}
+ .fair-top{padding:.5rem .75rem;gap:.32rem}
+ .market-budget{display:grid;gap:0;text-align:right;font-size:.91rem}
+ .market-nav{gap:.42rem;grid-template-columns:1.23fr 1.25fr .8fr}
+ .market-nav .button,.market-pay .button{padding:.44rem .34rem;font-size:.94rem}
+ .market-pay{padding:.45rem .55rem .65rem}
+ .market-actions{gap:.38rem}
+ .market-pay .button.subtle{min-width:25%}
+ .market-status{font-size:.925rem}
+ .fair-tip{padding:.18rem .3rem 0}
+ .fair-tip,.market-link>span:last-child{font-size:.94rem}
+ .stall strong{bottom:calc(1.65rem + 6.45cqw)}
+}
+@media(max-width:530px){
+ .stands{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:19%;row-gap:.52rem}
+ .market-nav .button{font-size:clamp(.875rem,3.98vw,1rem);padding:.4rem .06rem;letter-spacing:-.03em}
+ .fair-top h2{font-size:clamp(1rem,5.25vw,1.62rem)}
+ .market-budget{font-size:.875rem;line-height:1.24}
+ .found-goods{padding:.19rem .15rem;letter-spacing:-.035em}
+ .fair-top{padding:.55rem .48rem}
+ .fairground{border-radius:12px}
+ .market-pay{bottom:max(.36rem,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+ .fair-top{flex-wrap:wrap;justify-content:center}
+ .market-budget{display:flex;gap:.6rem}
+ .market-nav{display:flex;flex-wrap:wrap;gap:.45rem}
+ .market-nav .button{flex:auto;padding-inline:.32rem}
+ .season-list{font-size:.92rem}
+ .stall strong{font-size:9.5cqw}
+}

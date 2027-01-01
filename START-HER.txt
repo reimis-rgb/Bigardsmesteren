@@ -1,0 +1,29 @@
+BIGÅRDSMESTEREN – eget Firebase-prosjekt
+
+1. Pakk ut hele ZIP-filen til en egen mappe, ikke i BiControl eller Android Studio.
+2. Dobbeltklikk PUBLISER.cmd. Den åpner Firebase-innlogging hvis det trengs.
+3. Logg inn med Google-kontoen som eier prosjektet bigardsmesteren.
+4. Ved vellykket publisering står det Hosting URL i terminalen. Spillet åpnes automatisk i vanlig nettleser.
+
+Lenke: https://bigardsmesteren.web.app
+Firebase-prosjekt: bigardsmesteren (Spark)
+
+Manuelt alternativ dersom Firebase CLI allerede er installert:
+  firebase login
+  firebase deploy --only hosting --project bigardsmesteren
+
+Du trenger ikke kjøre firebase init. firebase.json og .firebaserc er ferdig konfigurert.
+Windows-skriptet bruker en eksisterende Firebase CLI hvis tilgjengelig, ellers offisiell
+firebase-tools via npx. Dersom verken npx eller Firebase CLI er installert, installer
+Node.js LTS fra https://nodejs.org/ og kjør skriptet på nytt.
+
+Det publiseres bare filer fra dist/. Ingen database, autentisering, regler eller BiControl
+endres ved publiseringen. Firestore og innlogging er allerede konfigurert på Firebase.
+
+Spillagringer i skyen bruker samme nye Firebase-prosjekt på begge domenene. Lokale
+spillagringer i den gamle nettleseren blir på den gamle nettadressen. Hvis du har en kopi
+i skyen, logg inn i den nye nettleseren og velg Hent fra skyen. Du kan også hente en tidligere
+BiControl-spillkopi med den særskilte importfunksjonen. Den gamle nettsiden blir ikke slettet.
+
+Test: node check.mjs og node cloud-check.mjs
+Kildeversjon: 24eb12d1afd040cffcc12a1a9bb4d3f20ed10f48.

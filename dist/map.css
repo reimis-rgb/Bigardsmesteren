@@ -1,0 +1,108 @@
+/* Reisekart og valg av neste stopp. */
+.master.mapping .shell{width:min(980px,100% - 1.5rem);padding:1rem 0 0}
+.road-atlas{display:grid;grid-template-columns: minmax(0,1.95fr) minmax(280px,1fr);grid-template-rows:auto auto 1fr auto;gap:1rem;align-items:start}
+.map-top,.map-filters,.map-choice,.map-menu,.route-more{display:flex;align-items:center;justify-content:space-between;gap:.55rem}
+.map-top{grid-column:1/-1}
+.map-top h2{color:#234735;outline:0;font-size:1.75rem}
+.map-top>strong{flex:1;padding-left:.8rem;border-left:1px solid #d5c9ad;margin-left:.45rem;color:#685232;font-size:1rem}
+.map-filters{display:grid;grid-template-columns:1fr 1.3fr;gap:.63rem}
+.master .map-filters .button{border:2px solid #58391f;box-shadow:0 2px #58391f;background:#fff9de;padding:.5rem;font-size:1rem}
+.master .map-filters .button[aria-pressed=true]{color:white;background:#235540}
+.map-filters .button:not(.filter-all):before{content:'';display:inline-block;width:.7em;height:.7em;margin-right:.37em;border:1.4px solid #402912;background:#ef7151;border-radius:4px}
+.map-filters .filter-bees:before{background:#45c9aa!important}
+.map-filters .filter-used:before{background:#c298e5!important}
+.county{position:relative;grid-column:1;grid-row:2/5;isolation:isolate;border-radius:18px;border:3px solid #5b3b19;box-shadow:0 4px #57351b;background:#b8d97f;overflow:hidden;height:clamp(625px,calc(100svh - 175px),790px);min-height:100%}
+.county-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.county .pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:end;white-space:nowrap;line-height:1.09;min-height:48px;color:#422c13;background:transparent;border:0;padding:0;min-width:15%;border-radius:8px;--tag:#246249}
+.county .pin[hidden]{display:none}
+.county .pin.shop{--tag:#963e1f}
+.county .pin.used{--tag:#693786}
+.county .pin.home{--tag:#805413}
+.county .pin.origin{--tag:#234b6d}
+.pin .map-art{display:block;width:clamp(36px,4.7vw,49px);filter:drop-shadow(0 1px 1px #27400c59)}
+.map-art svg{display:block;width:100%;max-height:100%}
+.pin-tag{display:grid;justify-items:center;position:relative;background:#fffce6;color:#342313;border:2px solid var(--tag);box-shadow:0 2px 0 #52361785;border-radius:.54rem;padding:.19rem .42rem 0;gap:.1rem;min-width:4.7rem;text-align:center;letter-spacing:-.02em}
+.pin-tag span{font-size:.875rem;letter-spacing:0;border-radius:0 0 .4rem .4rem;background:var(--tag);color:#fff;font-weight:750;width:calc(100% + .84rem);margin-inline:-.42rem;padding:.12rem .05rem}
+.pin.origin .pin-tag{background:#244465;color:#fffcdd;box-shadow:0 0 0 2px #fff3aa;padding-block:.32rem}
+.pin.origin .map-art{filter:drop-shadow(0 0 4px white)}
+.pin[aria-pressed=true]{z-index:2}
+.pin[aria-pressed=true] .pin-tag{box-shadow:0 0 0 3px #ffd324,0 0 0 5px #613807,0 5px 10px #62462080;background:#ffe365}
+.pin:hover:enabled .pin-tag{background:#ffdf72}
+.itinerary,.map-menu{padding:1rem;background:#fffdf1;border:2px solid #5a3921;border-radius:16px;box-shadow:0 3px #5a3921}
+.itinerary{display:flex;flex-direction:column-reverse;gap:1rem}
+.destination-text{display:grid;gap:1rem;justify-items:center;line-height:1.45;text-align:center}
+.destination-text .stand-picture{max-width:175px}
+.destination-text .map-art{width:128px}
+.chosen-place{display:grid;gap:.1rem;line-height:1.2}
+.chosen-place strong{font-size:1.35rem}
+.chosen-place span{font-size:1rem;color:#57432d}
+.map-choice{flex-direction:column;align-items:stretch;text-align:center;gap:.88rem}
+.map-choice .button{min-height:3.3rem;font-size:1.17rem}
+.map-menu{display:grid;justify-content:stretch;gap:.36rem;text-align:center;color:#24513a;padding:.7rem 1rem}
+.map-menu .flat{padding:.25rem;text-decoration:underline;text-underline-offset:.2rem}
+.master .route-more{justify-content:center;gap:.7rem}
+.market-link .tool-icon{width:3.1rem;height:3.1rem;color:#236250}
+.master .road-hud .road-clock{min-width:3.8rem;border-left:1px solid #fff6;padding-left:.68rem;color:#ffe599}
+.visit-page,.visit-offers,.host-info,.visit-offers>.offer{display:grid;gap:.88rem}
+.visit-content{display:grid;align-items:start;grid-template-columns:1fr 1.28fr;gap:1rem}
+.visit-place{aspect-ratio:1.56;position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:end;justify-items:center;border:2px solid #57351b;border-radius:15px;box-shadow:0 3px #57351b;background:#95c254}
+.visit-place.spring{background:#b0d775}
+.visit-place.autumn{background:#e5b356}
+.visit-place.winter{background:#d8ecf8}
+.visit-place>.stand-picture{width:62%;margin-bottom:2%}
+.visit-offers>.offer{padding:1rem;background:#fffdf1;border:1px solid #d7bc91;border-radius:14px;box-shadow:0 3px #cdbfa3}
+.visit-offers>.offer .goods-art{height:104px}
+.visit-offers>.offer .pair strong:last-child{white-space:nowrap}
+.visit-page .market-nav{display:grid;grid-template-columns:1.3fr 1.25fr .8fr}
+.visit-page .market-nav .button{padding-inline:.25rem;line-height:1.17}
+.visit-page .host-info strong{color:#234735;font-size:1.2rem}
+@media(min-width:788px) and (max-width:900px){
+ .master .map-filters .button{font-size:.93rem}
+ .pin-tag{font-size:.94rem}
+}
+@media(max-width:787px){
+ .master.mapping .shell{width:min(535px,100% - 1rem);padding:.45rem 0 0}
+ .road-atlas{display:flex;flex-direction:column;align-items:stretch;gap:.6rem}
+ .mapping header{display:none}
+ .map-top h2{font-size:1.4rem}
+ .map-top>strong{font-size:.94rem;margin:0;padding-left:.45rem}
+ .map-top .button{min-height:40px;padding:.42rem .66rem}
+ .map-filters{display:grid;grid-template-columns:.73fr 1.18fr 1.32fr 1fr;gap:.3rem}
+ .master .map-filters .button{font-size:.93rem;padding:.33rem .08rem;min-height:42px}
+ .map-filters .button:not(.filter-all):before{width:.6em;height:.6em;margin-right:.12em;border-radius:3px}
+ .county{min-height:0;height:clamp(490px,calc(100svh - 232px),690px);border-width:2px;border-radius:14px}
+ .county .pin{font-size:clamp(.875rem,3.8vw,1rem);min-width:23%}
+ .pin-tag{min-width:4rem;padding:.1rem .24rem 0;letter-spacing:-.033em;gap:.04rem}
+ .pin-tag span{width:calc(100% + .48rem);margin-inline:-.24rem;padding:.062rem 0;font-size:.84rem}
+ .pin .map-art{width:clamp(31px,8.5vw,41px)}
+ .pin[aria-pressed=true] .pin-tag{box-shadow:0 0 0 2px #ffdb26,0 0 0 3px #613807}
+ .itinerary{flex-direction:column;gap:.3rem;padding:.52rem .6rem .5rem;position:sticky;bottom:max(.4rem,env(safe-area-inset-bottom));z-index:3;box-shadow:0 3px #57351b,0 -3px 7px #34291515}
+ .map-choice{flex-direction:row;align-items:center;text-align:left;gap:.32rem}
+ .chosen-place strong{font-size:1.1rem}
+ .chosen-place span{font-size:.9rem}
+ .map-choice .button{font-size:1rem;min-height:46px;min-width:45%;padding:.46rem .4rem}
+ .destination-text{font-size:.92rem;text-align:left;display:block;line-height:1.26;padding-top:.12rem}
+ .destination-text :is(.stand-picture,.map-art){display:none}
+ .map-menu{display:flex;align-items:center;flex-wrap:wrap;padding:.2rem .5rem;font-size:.92rem;background:transparent;box-shadow:none;border:0;justify-content:space-evenly}
+ .visit-content{grid-template-columns:1fr;gap:.78rem}
+ .visit-page .host-info{gap:.62rem}
+ .visit-place{aspect-ratio:2}
+ .visit-place>.stand-picture{width:46%}
+ .visit-offers>.offer{padding:.72rem .8rem;gap:.54rem}
+ .visit-offers>.offer .goods-art{height:78px}
+ .visit-page .market-nav .button{font-size:.93rem}
+ .visit-page .market-pay .primary{font-size:.94rem}
+ .master .road-hud .road-clock{min-width:3.3rem;padding-left:.48rem}
+ .road-hud{gap:.48rem}
+ .road-hud strong{min-width:3.45rem}
+}
+@media(max-width:365px){
+ .master .map-filters .button,.visit-page .market-nav .button{font-size:.875rem;letter-spacing:-.031em}
+ .map-filters .button:not(.filter-all):before{display:none}
+ .county .pin{font-size:.875rem}
+ .pin-tag{padding-inline:.14rem}
+ .pin-tag span{width:calc(100% + .28rem);margin-inline:-.14rem}
+ .map-top>strong{font-size:.875rem}
+ .market-pay .button.primary{padding-inline:.16rem}
+}
+

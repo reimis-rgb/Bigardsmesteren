@@ -1,0 +1,147 @@
+/* Kartvisningen fyller skjermen. Mål og reisetid ligger utenfor den bevegelige delen. */
+.master.mapping>header,.master.mapping>footer:not(:has(.danger)){display:none}
+.master.mapping .shell{width:100%;max-width:none;padding:0;margin:0}
+.road-atlas{
+  width:min(100%,1550px);margin-inline:auto;
+  padding:max(.75rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
+  height:100vh;height:100dvh;min-height:570px;
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(258px,23vw,324px);
+  grid-template-rows:auto auto 1fr auto;grid-template-areas:'head zoom' 'scene tabs' 'scene info' 'scene budget';
+  align-items:start;gap:.88rem
+}
+.map-top{grid-area:head;align-self:center}
+.map-top .button{min-height:42px}
+.map-zoom{grid-area:zoom;display:flex;justify-content:space-between;align-items:center;gap:.32rem;align-self:center}
+.map-zoom strong{min-width:3.3rem;font-size:.95rem;text-align:center;color:#24513a;white-space:nowrap}
+.map-zoom .button{display:grid;place-items:center;min-height:42px;padding:.2rem .55rem;white-space:nowrap}
+.map-zoom .button:is(:first-child,:nth-child(3),:last-child){width:43px;padding:.1rem;font-size:1.55rem;line-height:1}
+.map-zoom svg{width:1.35rem;height:1.35rem}
+.map-filters{grid-area:tabs;gap:.56rem;grid-template-columns:repeat(6,1fr)}
+.master .map-filters .button{grid-column:span 2;min-height:44px;padding:.38rem .15rem;font-size:.98rem}
+.master .map-filters .button:nth-child(-n+2){grid-column:span 3}
+.map-filters .filter-square:before{background:#ffbb22!important}
+.map-window{
+  grid-area:scene;position:relative;align-self:stretch;min-height:0;isolation:isolate;
+  border-radius:18px;border:3px solid #5b3b19;box-shadow:0 4px #57351b;background:#b8d97f;
+  overflow:hidden;overflow:clip;cursor:grab;touch-action:none;overscroll-behavior:contain;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+.map-window .county{
+  position:absolute;border:0;border-radius:0;box-shadow:none;width:100%;height:100%;
+  min-height:0;overflow:visible;container-type:size;touch-action:none
+}
+.map-window.panning,.map-window.panning .pin{cursor:grabbing}
+.map-window .pin{min-width:0;min-height:unset;touch-action:none;cursor:pointer}
+.map-window .pin:disabled{cursor:grab}
+.map-window .pin>*{pointer-events:none}
+.pin.square{--tag:#8e4203}
+.pin.square .pin-tag{background:#ffe485;border-color:#723911}
+.pin.square .map-art{filter:drop-shadow(0 1px 3px #ffd324)}
+.pin.square.origin .pin-tag{background:#244465}
+.map-window .pin .map-art{width:clamp(25px,min(7.5cqw,5.7cqh),64px)}
+.map-window .pin .pin-tag{font-size:clamp(.875rem,2.4cqw,1.08rem)}
+.map-window .pin .pin-tag span{font-size:clamp(.84rem,2.35cqw,.96rem)}
+.itinerary{grid-area:info;align-self:start;gap:.68rem}
+.destination-text{gap:.65rem}
+.destination-text .stand-picture{max-width:min(165px,18vh)}
+.destination-text .map-art{width:min(120px,14vh)}
+.map-choice{gap:.65rem}
+.map-menu{grid-area:budget}
+@container (height < 730px){
+ .map-window .pin .map-art{width:min(5cqh,8cqw)}
+ .pin-tag{padding:.10rem .28rem 0;gap:0;min-width:3.8rem}
+ .map-window .pin .pin-tag{font-size:.9rem}
+ .map-window .pin .pin-tag span{font-size:.85rem;padding:.06rem 0;width:calc(100% + .56rem);margin-inline:-.28rem}
+}
+@container (height < 530px){
+ .map-window .pin .map-art{width:clamp(15px,calc(12cqh - 39px),24px)}
+ .map-window .pin .pin-tag{font-size:.875rem;line-height:1.03}
+ .map-window .pin .pin-tag span{font-size:.8125rem}
+}
+@container (height < 408px){
+ .map-window .pin .map-art{display:none}
+}
+@container (height < 355px){
+ .map-window .pin .pin-tag{padding:0 .14rem;line-height:1;font-size:.81rem;min-width:3.1rem;letter-spacing:-.03em}
+ .map-window .pin .pin-tag span{padding:0;font-size:.79rem;width:calc(100% + .28rem);margin-inline:-.14rem}
+ .map-window .pin.origin .pin-tag{padding:.17rem .15rem}
+}
+@media(min-width:788px) and (max-width:1375px){
+ .map-filters .button:nth-child(n+3):before{display:none}
+ .master .map-filters .button{font-size:.93rem}
+}
+@media(min-width:788px) and (max-height:730px){
+ .map-menu{gap:.15rem;padding:.35rem .5rem}
+ .map-menu .button{min-height:34px}
+ .destination-text :is(.stand-picture,.map-art){display:none}
+ .itinerary{padding:.74rem;gap:.42rem}
+ .map-choice{gap:.45rem}
+ .destination-text{font-size:.96rem;line-height:1.24}
+ .map-choice .button{min-height:46px}
+}
+@media(max-width:787px){
+ .road-atlas{
+   min-height:550px;gap:.52rem;
+   padding:max(.35rem,env(safe-area-inset-top)) max(.38rem,env(safe-area-inset-right)) max(.55rem,env(safe-area-inset-bottom)) max(.38rem,env(safe-area-inset-left));
+   grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(275px,1fr) auto auto auto;
+   grid-template-areas:'head' 'tabs' 'scene' 'zoom' 'info' 'budget';
+ }
+ .map-window{border-width:2px;border-radius:12px}
+ .map-top{gap:.32rem}
+ .map-top .button{min-height:38px;padding:.25rem .52rem}
+ .map-top>strong{font-size:clamp(.875rem,3.8vw,1.03rem)}
+ .map-filters{display:flex;gap:.26rem;align-items:stretch}
+ .master .map-filters .button{min-width:0;min-height:40px;padding:.2rem .06rem;flex:auto;font-size:clamp(.875rem,3.7vw,1rem);letter-spacing:-.03em}
+ .map-filters .button:not(.filter-all):before{display:none}
+ .map-zoom{padding:.15rem 0 .11rem;gap:.36rem}
+ .map-zoom .button{min-height:40px;padding:.2rem .85rem}
+ .map-zoom .button:is(:first-child,:nth-child(3),:last-child){width:clamp(44px,14vw,76px)}
+ .map-zoom .button:nth-child(4){flex:.75}
+ .map-zoom strong{min-width:3.6rem}
+ .itinerary{position:static;gap:.28rem;align-self:stretch;padding:.47rem .6rem .5rem}
+ .map-choice{gap:.25rem}
+ .chosen-place strong{font-size:clamp(1rem,4.7vw,1.17rem)}
+ .map-choice .button{font-size:1rem;padding:.34rem .42rem}
+ .map-menu{gap:.4rem;padding:.05rem 0}
+ .map-menu .button{min-height:42px}
+}
+@media(max-width:787px) and (max-height:720px){
+ .road-atlas{grid-template-rows:auto auto minmax(286px,1fr) auto auto;grid-template-areas:'head' 'tabs' 'scene' 'zoom' 'info'}
+ .map-menu{grid-area:auto;position:absolute;top:100%;left:.4rem;right:.4rem}
+ .road-atlas{position:relative}
+}
+@media(max-width:360px){
+ .master .map-filters .button{font-size:.875rem;letter-spacing:-.048em}
+ .map-filters{gap:.16rem}
+ .map-top>strong{font-size:.855rem}
+ .map-choice .button{font-size:.95rem}
+ .market-view .market-nav{display:grid;grid-template-columns:1fr 1.15fr .7fr;gap:.3rem}
+}
+@media(max-width:787px) and (orientation:landscape) and (max-height:540px){
+ .road-atlas{grid-template-areas:'head zoom' 'scene tabs' 'scene info' 'scene budget';grid-template-columns:minmax(0,1fr) 239px;
+   grid-template-rows:auto auto minmax(120px,1fr) auto;min-height:372px}
+ .map-filters{display:grid;grid-template-columns:repeat(6,1fr)}
+ .master .map-filters .button{min-height:34px;font-size:.86rem}
+ .map-menu{position:static;grid-area:budget;padding:0;font-size:.875rem;gap:.12rem}
+ .map-menu .button{min-height:30px}
+ .map-zoom{gap:.22rem}
+ .map-zoom .button{padding:.1rem .36rem}
+ .map-zoom .button:is(:first-child,:nth-child(3),:last-child){width:37px}
+ .map-choice .button{font-size:.88rem}
+ .chosen-place strong{font-size:.94rem}
+ .chosen-place span{font-size:.85rem}
+ .destination-text{font-size:.85rem}
+ .itinerary{align-self:start}
+}
+.master .yard-tools .button:nth-child(5){grid-column:1/-1}
+.master .market-view .market-nav .button{line-height:1.15}
+@media(max-width:787px) and (max-height:620px) and (orientation:portrait){
+ .road-atlas{gap:.4rem}
+ .itinerary{padding:.36rem .45rem .4rem}
+ .destination-text{font-size:.875rem}
+ .map-choice .button{min-height:42px}
+ .chosen-place span{display:none}
+}
+@media(min-width:1376px){
+ .master .map-filters .button:nth-child(n+3){font-size:.92rem;white-space:nowrap;letter-spacing:-.02em}
+}

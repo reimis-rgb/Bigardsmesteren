@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validSave() {
+      let save = request.resource.data;
+      return save.keys().hasAll(['version', 'revision', 'payload', 'updatedAt'])
+          && save.keys().hasOnly(['version', 'revision', 'payload', 'updatedAt'])
+          && save.version == 1
+          && save.revision is int
+          && save.revision > 0
+          && save.payload is string
+          && save.payload.size() <= 950000
+          && save.updatedAt == request.time;
+    }
+    match /players/{uid}/saves/current {
+      allow get: if owns(uid);
+      allow create: if owns(uid) && validSave() && request.resource.data.revision == 1;
+      allow update: if owns(uid) && validSave()
+          && request.resource.data.revision == resource.data.revision + 1;
+    }
+  }
+}
