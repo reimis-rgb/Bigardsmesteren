@@ -127,3 +127,9 @@ Ved feilkjøring beregner GPS-en en ny rute til det opprinnelige målet. Hvis du
 Kryss ved en opptatt bigård viser navnet fra spillerprofilen på denne enheten. Ledige plasser viser stedsnavn. Navnene oppdateres når profiler og leieforhold endres i samme nettleser. Kartet deles ikke mellom enheter.
 
 Ved avkjøring oppdateres kjørelengden med de tilbakelagte veistykkene og den nye strekningen. Penger og arbeidstid til hjemveien må være tilgjengelig. Kjør `node junction-check.mjs` for å teste skilt, avkjøringer og turbudsjett.
+
+### PC-styring og rygging
+
+Bruk ← og → for å velge sving. Trykk ↑ for å rette opp et svingvalg og hold den inne for gass. Du kan også trykke 2 eller velge «Rett fram». W gir gass uten å endre valgt sving. ↓ bremser. Et planlagt stopp beholdes når du gir gass med ↑.
+
+Etter et passert kryss kan du bruke R eller «Rygg til …» før du kommer fram. Bilen rygger automatisk og stopper før krysset. Velg vei og gi gass igjen. Ekstra kjørelengde fram og tilbake regnes samlet og avrundes til nærmeste hele kilometer. Spillet kontrollerer tid og penger til hjemreisen før ryggingen starter.

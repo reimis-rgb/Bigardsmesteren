@@ -79,3 +79,38 @@ export function turnTrip(game,trip,cross,turn,visit=false){
   if(stop)changed.meters=lengthFor(changed)
   return canTravel(game,changed)?changed:null
 }
+
+// Ta kun med rutedata. Når GPS-en legger om ruten, trenger vi innkjøringen
+// for å kunne rygge og vise de opprinnelige veivalgene i riktig retning.
+export function rememberApproach(trip,cross,next){
+  if(next.meters!==0)return next
+  const {from,to,via,diverted,priorReturn}=trip
+  return {...next,approach:{from,to,via,diverted,priorReturn,km:cross.km}}
+}
+
+export function passedCrossing(trip,meters){
+  const path=tripPath(trip),length=lengthFor(trip)
+  const prev=crossings(trip).findLast(c=>!c.last&&c.meters<=meters)
+  if(prev)return {cross:prev,original:trip,edgeStart:prev.meters,length,km:path.km}
+  const info=trip.approach
+  if(!info||!trip.diverted||!Number.isSafeInteger(info.km)||info.km<1||(!info.diverted&&!validPlace(info.from))||!Number.isInteger(info.from)||!placeFor(info.from)||!validPlace(info.to))return null
+  const {from,to,via,diverted,priorReturn}=info
+  const original={network:2,base:trip.base,track:trip.track,from,to,via,diverted,priorReturn,
+    market:placeFor(to).type!=='shop',stage:to===homeId?'home':'out',basket:trip.basket,packed:trip.packed}
+  if(!tripPath(original)?.km)return null
+  const cross=crossings(original).find(c=>c.id===trip.from&&c.km===info.km)
+  if(!cross)return null
+  return {cross,original,edgeStart:0,length,km:path.km}
+}
+
+export function reversePlan(game,trip,meters,passed){
+  if(!passed||meters<passed.edgeStart)return null
+  const {cross,original,edgeStart,length,km}=passed
+  const overshoot=(meters-edgeStart)*km/length
+  const extra=Math.round(2*overshoot)
+  const booked=(trip.km??km)-km+Math.round(edgeStart*km/length)
+  const back={...original,meters:Math.max(0,cross.meters-12),lane:0,
+    km:booked+extra+tripPath(original).km-cross.km}
+  if(!canTravel(game,back))return null
+  return {back,extra,overshoot}
+}

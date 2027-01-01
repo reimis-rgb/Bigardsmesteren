@@ -94,3 +94,26 @@ for(const base of [1,20,61]){
   }
 }
 console.log('Godkjent. Feilkjøring, ny GPS-rute uten U-sving, besøk og lagring underveis.')
+
+import {rememberApproach,passedCrossing,reversePlan} from './dist/spill/mester/junctions.js'
+// Last med betalte varer skal bevares under rygging, også etter gjenåpning.
+const missedHome=rememberApproach(back,end,detour)
+const partway={...missedHome,meters:lengthFor(missedHome)/tripPath(missedHome).km}
+const savedTrip=load(g,partway)
+const wayBack=passedCrossing(savedTrip,savedTrip.meters)
+const undo=reversePlan(g,savedTrip,savedTrip.meters,wayBack)
+assert.equal(undo.extra,2)
+assert.equal(undo.back.stage,'home')
+assert.ok(load(g,undo.back))
+assert.deepEqual(undo.back.basket,['box'])
+assert.equal(undo.back.km,back.km+2)
+assert.equal(reversePlan({...g,hours:0},savedTrip,savedTrip.meters,wayBack),null)
+const unloaded=project(deliver({...g,trip:at(undo.back)})).next
+assert.equal(unloaded.cash,g.cash-500-3*(back.km+2))
+const overshot=first.meters+lengthFor(ride)/tripPath(ride).km
+const preceding=passedCrossing(ride,overshot)
+const reversed=reversePlan(g,ride,overshot,preceding)
+assert.equal(reversed.back.km,ride.km+2)
+assert.ok(reversed.back.meters<first.meters)
+assert.ok(load(g,reversed.back))
+console.log('Godkjent. Rygging med last, omberegnet GPS, lagret tur, kostnader og tidsbudsjett.')

@@ -57,7 +57,7 @@ export function wayfinding(trip,game,getNames,signal,redraw){
     visitButton.setAttribute('aria-pressed',String(visiting))
     if(visit)visitButton.textContent=(visiting?'✓ Stopp valgt ved ':'Stopp ved ')+exitName()
     message.hidden=!locked
-    if(locked)message.textContent=arrows[selected]+' Svinger til '+selected+' mot '+exitName()
+    if(locked&&['venstre','høyre'].includes(selected))message.textContent=arrows[selected]+' Svinger til '+selected+' mot '+exitName()
     overlay.hidden=locked
   }
   function build(){
@@ -74,7 +74,7 @@ export function wayfinding(trip,game,getNames,signal,redraw){
       choices.set(turn,turnTrip(game,trip,c,turn))
       const onclick=()=>choose(turn)
       const button=el('button',{type:'button',class:exit.planned?'planned':'',
-        'aria-keyshortcuts':key,onclick},el('strong',{},symbol+' '+title),el('bdi'))
+        'aria-keyshortcuts':key+' '+({venstre:'ArrowLeft',rett:'ArrowUp',høyre:'ArrowRight'})[turn],onclick},el('strong',{},symbol+' '+title),el('bdi'))
       panel.append(button)
       const arrow=turn==='rett'?null:el('button',{type:'button',class:'road-arrow '+turn,onclick},symbol)
       if(arrow)overlay.append(arrow)
@@ -103,7 +103,9 @@ export function wayfinding(trip,game,getNames,signal,redraw){
   build()
   return {
     panel,sign,overlay,message,visitButton,
-    steer(side){choose(side==='left'?'venstre':'høyre')},
+    steer(side){choose({left:'venstre',straight:'rett',right:'høyre'}[side])},
+    get straightAllowed(){return !locked&&!!choices.get('rett')},
+    getName(id){return names(id)},
     lock(){locked=true;mark()},
     get notice(){return notice},
     get heading(){return arrows[selected]+' '+exitName()},

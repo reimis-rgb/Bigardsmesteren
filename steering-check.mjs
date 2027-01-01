@@ -48,11 +48,12 @@ function drive(base){
   let result
   const ride=driving(trip,6,{game,getNames:()=>id=>'Sted '+id,
     checkpoint(){},redirect:next=>{result=next}})
-  const [title,hud,scene,panel,controls,visit]=ride.view.nodes
+  const [title,hud,scene,panel,controls,actions]=ride.view.nodes
   const [,,,,overlay,message]=scene.nodes
   const [wheel,pedals]=controls.nodes
+  const [reverse,visit]=actions.nodes
   pedals.lastChild.press()
-  return {c,dispose:ride.dispose,panel,wheel,hud,overlay,visit,message,title,result:()=>result,check(turn){
+  return {c,dispose:ride.dispose,panel,wheel,hud,overlay,reverse,visit,message,title,result:()=>result,check(turn){
     assert.equal(result?.to,1)
     assert.equal(result.via,c.exits.find(e=>e.turn===turn).to)
   }}
@@ -60,7 +61,7 @@ function drive(base){
 for(const side of ['venstre','høyre']){
   const r=drive(61)
   assert.equal(r.c.planned,'rett')
-  const button=r.wheel.nodes[side==='venstre'?0:1]
+  const button=r.wheel.nodes[side==='venstre'?0:2]
   button.press()
   button.press()
   advance(28)
@@ -127,3 +128,70 @@ advance(26.3)
 reduced.check('venstre')
 reduced.dispose()
 console.log('Godkjent. Trykkbare piler, blinkretning, sving, valgt stopp og redusert bevegelse.')
+
+// Samme fireveiskryss som på PC-bildet: Solvollen, Furuenga og Markedsplassen.
+const g={...start(7),homeLot:54,turn:5}
+const key=(code,repeat=false)=>window.send('keydown',{code,key:code,repeat})
+const release=code=>window.send('keyup',{code,key:code})
+function from(trip){
+  let redirect,arrived
+  const ride=driving(trip,6,{game:g,getNames:()=>id=>'Sted '+id,
+    checkpoint(){},arrive:t=>{arrived=t},redirect:t=>{redirect=t}})
+  const [,hud,,panel,controls,actions]=ride.view.nodes
+  return {hud,panel,controls,reverse:actions.nodes[0],redirect:()=>redirect,arrived:()=>arrived,dispose:ride.dispose}
+}
+const original=travel(null,18,g)
+const before=from(original)
+assert.equal(before.reverse.hidden,true)
+key('ArrowLeft');release('ArrowLeft')
+assert.equal(before.panel.nodes[0]['aria-pressed'],'true')
+key('ArrowUp')
+assert.equal(before.panel.nodes[1]['aria-pressed'],'true')
+key('ArrowLeft');release('ArrowLeft')
+key('ArrowUp',true)
+assert.equal(before.panel.nodes[0]['aria-pressed'],'true')
+before.controls.nodes[0].nodes[1].press()
+assert.equal(before.panel.nodes[1]['aria-pressed'],'true')
+advance(26)
+const missedTurn=before.redirect()
+assert.equal(missedTurn.via,56)
+before.dispose()
+const beyond=from(JSON.parse(JSON.stringify(missedTurn)))
+assert.equal(beyond.reverse.hidden,false)
+key('KeyW')
+advance(5)
+release('KeyW')
+key('KeyR')
+advance(10)
+const restored=beyond.redirect()
+assert.equal(restored.to,18)
+assert.equal(restored.from,original.from)
+assert.equal(restored.km,original.km+2)
+assert.ok(restored.meters<crossings(original)[0].meters)
+beyond.dispose()
+const retry=from(restored)
+assert.equal(retry.hud.nodes[0].textContent,'0 km/t')
+key('ArrowRight');release('ArrowRight')
+key('KeyW')
+advance(28)
+assert.equal(retry.arrived().to,18)
+retry.dispose()
+console.log('Godkjent. Fra Skogkanten mot Furuenga, rygg tilbake, så til høyre til markedet.')
+
+// Test også knappen med vanlig animasjon og en pause under ryggingen.
+window.matchMedia=()=>({matches:false})
+const touch=from({...missedTurn,meters:70})
+touch.reverse.send('click',{})
+assert.equal(touch.reverse.disabled,true)
+advance(.3)
+assert.ok(touch.hud.nodes[1].value<70 && touch.hud.nodes[1].value>0)
+const modal=new Element()
+document.querySelector=()=>modal
+advance(.5)
+assert.equal(frame,null)
+document.querySelector=()=>null
+modal.send('close',{})
+advance(6)
+assert.equal(touch.redirect().meters,restored.meters)
+touch.dispose()
+console.log('Godkjent. Ryggknapp, animasjon og pause ved åpen dialog.')

@@ -245,3 +245,23 @@
 @media(prefers-reduced-motion:reduce){
   .left-signal .indicator-left,.right-signal .indicator-right{animation:none;opacity:1}
 }
+
+.drive-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.55rem;grid-column:1/-1}
+.drive-actions:not(:has(button:not([hidden]))){display:none}
+.reverse-button{border:2px solid #54391e;color:#432c16;background:#fff6df;border-radius:12px;min-height:44px;font-weight:800;padding:.55rem 1rem;overflow-wrap:anywhere}
+.reverse-button::before{content:"↶ ";font-size:1.1em}
+.reverse-button:disabled{opacity:.6}
+.drive-key,.pedal.straight{display:none}
+.reversing .bee-van .van-brakelight{fill:white;filter:drop-shadow(0 0 5px #fff)}
+.reversing .drive-horizon,.reversing canvas{filter:saturate(.8)}
+@media(min-width:788px) and (any-pointer:fine){
+  .pedal.straight{display:grid}
+  .pedal.straight:disabled{opacity:.52;box-shadow:none}
+  .drive-key,.reverse-button::after{
+    display:inline-block;font:800 .85rem/1.15 system-ui;color:#382712;
+    background:#fffbea;border:1px solid #72562d;border-bottom-width:2px;
+    min-width:1.6rem;padding:.08rem .22rem;border-radius:5px
+  }
+  .reverse-button::after{content:"R";margin-left:.55rem}
+}
+.reversing .indicator-left,.reversing .indicator-right{animation:none;opacity:0}

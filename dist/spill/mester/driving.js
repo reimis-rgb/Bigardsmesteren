@@ -6,6 +6,7 @@ import {placeFor,homeId,stopId,timeLabel} from './places.js'
 import {renderer} from './road.js'
 import {driveGuide} from './drive-guide.js'
 import {turnSide,turnSeconds} from './turn-scene.js'
+import {rememberApproach,passedCrossing,reversePlan} from './junctions.js'
 import {wayfinding} from './wayfinding.js'
 import {makeVan} from './van.js'
 
@@ -47,18 +48,44 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
   let throttleOn=!!rolling?.throttle
   const active=k=>(k==='throttle' && throttleOn) || [...keys.values(),...pedals.values()].includes(k) || (burst[k]||0)>0
   let frame=0,last=0,stopped=false,savedAt=state.meters,steer=0
-  let waiting=false,phase=null
+  let waiting=false,phase=null,reversing=null,reverseNotice=''
+  let passed=assisted?passedCrossing(trip,state.meters):null
+  const reverse=assisted?el('button',{type:'button',class:'reverse-button','aria-keyshortcuts':'R',onclick:backUp}):null
   const lowMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const paintRoad=()=>paint(state,steer,active('brake'),phase)
+  function backUp(){
+    if(stopped||!passed||reversing||phase!=null||signal.aborted)return
+    const result=reversePlan(game,trip,state.meters,passed)
+    if(!result){
+      reverseNotice='Ikke nok tid eller penger til å rygge og fullføre turen.'
+      draw()
+      return
+    }
+    save()
+    stopInputs()
+    waiting=false
+    reversing={...result,start:state.meters,elapsed:0,duration:lowMotion?0:Math.min(4,.65+result.overshoot*2)}
+    signs.lock()
+    scenery.classList.add('reversing')
+    signs.message.textContent='Rygger til '+signs.getName(passed.cross.id)
+    draw()
+    wake()
+  }
   function pass(){
+    const cross=signs.current
     const next=signs.pass()
-    if(!next)return false
+    reverseNotice=''
+    if(!next){
+      passed=passedCrossing(trip,state.meters)
+      return false
+    }
     stopped=true
-    redirect(next,{speed:state.speed,throttle:throttleOn,keys:[...keys].filter(([,v])=>v==='throttle')})
+    redirect(rememberApproach(trip,cross,next),{speed:state.speed,throttle:throttleOn,keys:[...keys].filter(([,v])=>v==='throttle')})
     return true
   }
   function onChoice(){
-    if(stopped)return
+    if(stopped||reversing)return
+    reverseNotice=''
     if(waiting&&signs.turn!=='vent'){
       waiting=false
       last=0
@@ -67,7 +94,7 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
     draw()
   }
   function save() {
-    if(stopped || phase!=null || state.meters===distance)return
+    if(stopped || reversing || phase!=null || state.meters===distance)return
     checkpoint({...trip,meters:state.meters,lane:state.lane})
     savedAt=state.meters
   }
@@ -91,8 +118,13 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
   function pedal(control,label,cls){
     const button=el('button',{class:'pedal '+cls,type:'button','aria-label':label},label)
     buttons[control]=button
+    if(assisted){
+      const shortcut={left:'←',straight:'↑',right:'→',brake:'↓',throttle:'W'}[control]
+      button.append(el('kbd',{class:'drive-key','aria-hidden':'true'},shortcut))
+    }
     function engage() {
-      if(control==='left'||control==='right')signs?.steer(control)
+      if(stopped||reversing)return
+      if(['left','straight','right'].includes(control))signs?.steer(control)
       if(control==='throttle')throttleOn=true
       if(control==='brake')throttleOn=false
       burst[control]=control==='brake'?.34:.24
@@ -112,9 +144,9 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
     return button
   }
   const controls=div('drive-controls',
-    div('steering',pedal('left',t('driveLeft'),'turn'),pedal('right',t('driveRight'),'turn')),
+    div('steering',pedal('left',t('driveLeft'),'turn'),assisted?pedal('straight','Rett fram','turn straight'):null,pedal('right',t('driveRight'),'turn')),
     div('pedals',pedal('brake',t('brake'),'brake'),pedal('throttle',t('throttle'),'accelerator')))
-  const view=div('drive-view',head,hud,scenery,signs?.panel,controls,signs?.visitButton,status)
+  const view=div('drive-view',head,hud,scenery,signs?.panel,controls,signs?div('drive-actions',reverse,signs.visitButton):null,status)
   if(trip.basket.length)view.append(div('truck-load',el('strong',{},t('loadTitle')),manifest))
   const getControls=()=>({throttle:active('throttle'),brake:active('brake'),steer:Number(active('right'))-Number(active('left'))})
   function draw(){
@@ -123,12 +155,22 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
         !returning&&dest.type==='yard'?'Til '+signs.destination:originalTitle
       if(target.textContent!==title)target.textContent=title
     }
+    if(reverse){
+      reverse.hidden=!passed
+      reverse.disabled=!!reversing||phase!=null
+      if(passed){
+        const caption='Rygg til '+signs.getName(passed.cross.id)
+        if(reverse.textContent!==caption)reverse.textContent=caption
+      }
+      buttons.straight.disabled=!signs.straightAllowed
+      buttons.straight.classList.toggle('turn-now',signs.turn==='rett')
+    }
     signs?.update(state.meters)
     guide?.draw(state.meters/distance)
     paintRoad()
     for(const [name,button] of Object.entries(buttons))button.classList.toggle('held',active(name))
     buttons.throttle.setAttribute('aria-pressed',String(active('throttle')))
-    const speedLabel=Math.round(state.speed*3.6)+' km/t'
+    const speedLabel=reversing?'R · Rygg':Math.round(state.speed*3.6)+' km/t'
     const left=remainingDistance(trip,state.meters)
     if(speed.textContent!==speedLabel)speed.textContent=speedLabel
     if(remaining.textContent!==left)remaining.textContent=left
@@ -147,8 +189,8 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
       turnSide(signs?.turn)?signs.heading+' · Bilen svinger til '+signs.turn+' i neste kryss.':
       signs?.newRoute?'Gult viser veien du tar. Velg blått for å følge GPS-en.':
       trip.via!=null&&state.meters<65?'GPS-en har funnet en ny rute. Trykk på stedsnavnet for å stoppe der.':
-      'Blått viser GPS-forslaget. Gult viser hvor du kjører. Velg med Venstre, Høyre eller skiltene.')
-    const tip=assisted?((needGas?'Trykk på Gass. ':'')+guidance):warn?recover:t('pedalHelp')+(needGas?' '+t('vanHint'):'')
+      'Blått viser GPS-forslaget. Gult viser hvor du kjører. Velg retning med piltastene eller skiltene.')
+    const tip=reversing?signs.message.textContent:reverseNotice|| (assisted?((needGas?'Trykk på Gass. ':'')+guidance):warn?recover:t('pedalHelp')+(needGas?' '+t('vanHint'):''))
     if(status.textContent!==tip)status.textContent=tip
     status.classList.toggle('on-verge',warn)
   }
@@ -169,16 +211,34 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
     signs?.overlay.remove()
     signs?.message.remove()
     signs?.visitButton.remove()
+    reverse?.remove()
     status.remove()
   }
   function tick(now){
     frame=0
     if(stopped||signal.aborted)return
-    if(document.hidden||document.querySelector('dialog[open]')){pause();return}
+    const dialog=document.querySelector('dialog[open]')
+    if(document.hidden||dialog){
+      pause()
+      if(dialog&&reversing)dialog.addEventListener('close',wake,{once:true,signal})
+      return
+    }
     // Bruk medgått tid også når enheten tegner få bilder per sekund.
     // Ved pause eller skjult vindu blir tidspunktet satt på nytt ved neste start.
     const dt=last?Math.min(assisted?60:.35,Math.max(0,(now-last)/1000)):0
     last=Math.max(last,now)
+    if(reversing){
+      reversing.elapsed+=dt
+      const f=reversing.duration?Math.min(1,reversing.elapsed/reversing.duration):1
+      const ease=f*f*(3-2*f)
+      state.meters=reversing.start+(passed.edgeStart-reversing.start)*ease
+      state.lane=0
+      if(f===1){
+        stopped=true
+        redirect(reversing.back,null)
+      }else{draw();wake()}
+      return
+    }
     const steps=Math.max(1,Math.ceil(dt*60))
     for(let i=0;i<steps && state.meters<distance;i++){
       const input=getControls()
@@ -240,10 +300,20 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
   }
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey||stopped||document.querySelector('dialog[open]'))return
+    if(reversing)return
+    if(signs&&e.code==='KeyR'){
+      e.preventDefault()
+      if(!e.repeat)backUp()
+      return
+    }
     if(!e.repeat&&signs?.key(e.key)){e.preventDefault();return}
     if(!keyMap[e.code])return
     if(e.code==='Space' && e.target.closest('button'))return
     e.preventDefault()
+    // Velg rett fram én gang. Å holde gassen inne skal ikke oppheve en ny sving.
+    if(!e.repeat&&e.code==='ArrowUp'&&signs?.straightAllowed&&signs.turn!=='mål'){
+      signs.steer('straight')
+    }
     if(!e.repeat && ['left','right'].includes(keyMap[e.code])){
       signs?.steer(keyMap[e.code])
       burst[keyMap[e.code]]=.16
@@ -255,7 +325,10 @@ export function driving(trip,m,{checkpoint,arrive,cancel,enter,home,manifest,gam
   window.addEventListener('keyup',e=>keys.delete(e.code),{signal})
   window.addEventListener('blur',pause,{signal})
   window.addEventListener('pagehide',pause,{signal})
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal})
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)pause()
+    else if(reversing)wake()
+  },{signal})
   const observer=new ResizeObserver(paintRoad)
   observer.observe(canvas)
   if(trip.meters===distance){
