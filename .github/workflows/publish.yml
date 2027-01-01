@@ -1,15 +1,12 @@
 name: Publiser Bigårdsmesteren
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/publish.yml']
 permissions:
   contents: read
 concurrency: bigardsmesteren-hosting
 jobs:
   hosting:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.before == '9c7acb2301e41be0cebef1d2ff5ebbfa4f962d65')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
