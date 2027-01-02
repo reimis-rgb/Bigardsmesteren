@@ -112,11 +112,37 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
     tile('#57543b',-24,-33,17,33,1,'#fff9e0')
     for(const x of [-39,18])tile('#fff1a0',x,-49,14,16,1,'#fff9e0',3)
   }
-  function junctionSign(){
-    for(const leg of [-74,74])rect('#51483b',leg,-69,6,71)
-    tile('#205538',-110,-109,220,58,6,'#fffce3',4)
-    c.font='800 25px system-ui, sans-serif';c.fillStyle='#fffce3';c.textAlign='center'
-    c.fillText(signs.label,0,-72,204)
+  // Piler tegnes som veimerker slik at de ser like ut på PC og mobil.
+  function junctionSign(legs=32){
+    const rows=signs.rows
+    if(!rows?.length)return
+    const height=38*rows.length+10
+    const top=-legs-height
+    const paper='#fffbe8',green='#164f3b'
+    for(const x of [-84,78]){
+      rect('#504532',x,-legs-2,7,legs+4)
+      rect('#a49270',x,-legs-2,2,legs+4)
+    }
+    tile('#123e32',-125,top,250,height,8)
+    tile(paper,-122,top+3,244,height-6,6)
+    c.textBaseline='middle'
+    for(const [i,row] of rows.entries()){
+      const y=top+6+38*i
+      rect(row.home?'#175284':green,-119,y,238,36)
+      c.save()
+      c.translate(-97,y+18)
+      c.rotate(turnSide(row.turn)*Math.PI/2)
+      poly(paper,0,-13,13,0,9,4,3,-2,3,12,-3,12,-3,-2,-9,4,-13,0)
+      c.restore()
+      c.fillStyle=paper
+      c.font='800 25px system-ui, sans-serif'
+      c.textAlign='left'
+      c.fillText(row.label,-73,y+19,183)
+      if(row.home){
+        poly(paper,75,y+17,90,y+4,105,y+17,102,y+20,90,y+10,78,y+20)
+        poly(paper,80,y+20,90,y+12,100,y+20,100,y+30,93,y+30,93,y+22,87,y+22,87,y+30,80,y+30)
+      }
+    }
   }
   return function paint({meters,speed,lane},steer=0,brake=false,phase=null,turnChoice=signs?.turn) {
     const w=canvas.clientWidth,h=canvas.clientHeight
@@ -131,6 +157,7 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
     const width=Math.min(w*.405,h*.665)
     const left=distance-meters
     const cross=signs?.current
+    const signLeft=w>=520&&h<390
     const turn=turnSide(turnChoice)
     const remaining=cross?Math.max(0,cross.meters-meters):Infinity
     const approach=turn?Math.max(0,1-remaining/24):0
@@ -141,7 +168,7 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
     const scale=Math.min(w/434,h/468)*(turn?1:1-.13*Math.max(0,1-left/24))
     if(phase!=null&&turn){
       const pose=turnPose(turn,phase)
-      turnScene(c,{w,horizon,base,width},cross.exits,pose,
+      turnScene(c,{w,horizon,base,width,signLeft},cross.exits,pose,
         {fir,village,ground,grass,shoulder:winter?'#bfd6db':'#c5ad84',sign:junctionSign})
       positionVan({x:w/2+width*pose.offset,y:base,scale,tilt:pose.flank*.045,brake,
         flank:pose.flank,signal:turn})
@@ -210,7 +237,7 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
         poly('#ffcd44',0,-1.1,.85,-.15,.33,-.15,.33,.92,-.33,.92,-.33,-.15,-.85,-.15)
         c.restore()
       }
-      if(ahead>2)things.push([ahead+4.8,1.48,1.26,'junction',0])
+
     }
     for(let i=Math.max(-1,Math.floor((meters-2)/2)*2-1);i<=Math.min(distance+1,meters+far);i+=2) {
       const z=i-meters
@@ -257,7 +284,6 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
           }
         }
       }
-      if(type==='junction')junctionSign()
       if(type==='sign')sign(seed===6?(home?'Bigård':destination.short||signs?.destination||destination.name):remainingDistance(trip,seed))
       if(type==='hive')hive(0,0,1)
       if(type==='end'){
@@ -274,6 +300,24 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
           c.translate(-97,10);sign('Bigården')
         }
       }
+      c.restore()
+    }
+    if(showCross&&ahead>2&&signs.rows?.length){
+      // Hold skiltet lesbart ved veikanten uten at trær dekker det.
+      const foot=point(ahead+4.8)
+      const compact=w<520&&h<275
+      const size=Math.min(w*(compact ? .32 : .36),Math.max(120,h*.5),Math.max(122,foot.r*2.5))
+      const unit=size/250,boardH=(38*signs.rows.length+10)*unit
+      const x=signLeft?Math.max(144+size/2,foot.x-foot.r-size*.52):
+        Math.min(w-size/2-6,compact?w:foot.x+foot.r+size*.52)
+      const minY=signLeft?6:(signs.sign?.offsetHeight||80)+15
+      const maxY=w<520?Math.max(146,h*.67-30):h*.54-42
+      const bottom=Math.max(minY+boardH,Math.min(maxY,foot.y-32*unit))
+      const y=Math.max(foot.y,bottom+8)
+      c.save()
+      c.translate(x,y)
+      c.scale(unit,unit)
+      junctionSign((y-bottom)/unit)
       c.restore()
     }
     const x=Math.min(w-91*scale,Math.max(91*scale,w/2+lane*width*.76))

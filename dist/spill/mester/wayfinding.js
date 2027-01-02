@@ -15,7 +15,9 @@ export function wayfinding(trip,game,getNames,signal,redraw){
   if(index<0)index=list.length-1
   let names=getNames(),selected,choices,notice='',locked=false,visit=null,visiting=false
   const name=el('bdi'),distance=span(''),caption=span('')
-  const sign=el('button',{type:'button',class:'junction-sign'},distance,name,caption)
+  const homeHint=el('span',{class:'home-hint'})
+  const sign=el('button',{type:'button',class:'junction-sign'},el('span',{class:'junction-info'},distance,homeHint),name,caption)
+  let rows=[]
   const panel=el('div',{class:'junction-panel',role:'group','aria-label':'Velg vei i neste kryss'})
   const overlay=el('div',{class:'turn-arrows'})
   const message=el('div',{class:'turn-message',role:'status'})
@@ -87,9 +89,20 @@ export function wayfinding(trip,game,getNames,signal,redraw){
     updateNames()
   }
   function updateNames(){
-    name.textContent=names(list[index].id)
+    const c=list[index]
+    const goingHome=trip.stage==='home'&&!c.last
+    name.textContent=names(c.id)
+    name.title=name.textContent
+    homeHint.hidden=!goingHome
+    homeHint.textContent=goingHome?arrows[c.planned]+' Hjem':''
+    rows=[]
     for(const [key,{button,title,exit,arrow,turn}] of keys){
-      const label=names(exit.to),allowed=choices.get(turn)
+      // GPS-ruten bestemmer hjem-pilen også når spilleren velger en annen vei.
+      const home=goingHome&&exit.planned
+      const place=names(exit.to)
+      const label=home?(exit.to===list.at(-1).id?'Hjem':'Hjem via '+place):place
+      const allowed=choices.get(turn)
+      rows.push({turn,home,label:home?'Hjem':place})
       button.lastChild.textContent=allowed?label:'Mangler tid eller penger'
       button.title=key+' · '+title+' mot '+label
       button.setAttribute('aria-label',button.title+(exit.planned?', foreslått rute':'')+(allowed?'':', mangler tid eller penger'))
@@ -128,10 +141,11 @@ export function wayfinding(trip,game,getNames,signal,redraw){
     get turn(){return selected},
     get current(){return list[index]},
     get label(){return name.textContent},
+    get rows(){return rows},
     get destination(){return names(list.at(-1).id)},
     update(meters){
       const m=Math.max(0,Math.ceil((list[index].meters-meters)*scale))
-      const next=arrows[selected]+' '+(m>=1000?(Math.ceil(m/100)/10).toLocaleString('nb-NO')+' km':m+' m')
+      const next=(homeHint.hidden?arrows[selected]+' ':'')+(m>=1000?(Math.ceil(m/100)/10).toLocaleString('nb-NO')+' km':m+' m')
       if(distance.textContent!==next)distance.textContent=next
     },
     pass(){

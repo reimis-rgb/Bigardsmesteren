@@ -68,7 +68,7 @@ export function turnScene(c,frame,exits,pose,art){
   for(const [x,z,turn] of [[-1,0,'venstre'],[1,0,'høyre'],[0,1,'rett']]){
     if(!has(turn))road([x,z],-3.5,3.5,3.23,3.34,'#fffae9')
   }
-  objects.push({p:view(5.3,5.1),type:'sign'})
+  objects.push({p:view(frame.signLeft?-5.3:5.3,5.1),type:'sign'})
   objects.sort((a,b)=>b.p[1]-a.p[1])
   for(const {p,type,seed} of objects){
     if(p[1]<-1.8)continue

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import {driving} from './dist/spill/mester/driving.js'
-import {travel,lengthFor,validTrip} from './dist/spill/mester/trip.js'
-import {crossings,turnTrip,rememberApproach} from './dist/spill/mester/junctions.js'
+import {travel,lengthFor,validTrip,enterStore,leaveStore} from './dist/spill/mester/trip.js'
+import {wayfinding} from './dist/spill/mester/wayfinding.js'
+import {crossings,turnTrip,rememberApproach,signNames} from './dist/spill/mester/junctions.js'
 import {turnPose} from './dist/spill/mester/turn-scene.js'
-import {tripPath} from './dist/spill/mester/places.js'
+import {tripPath,placeFor} from './dist/spill/mester/places.js'
 import {decode} from './dist/spill/mester/storage.js'
 import {start} from './dist/spill/mester/engine.js'
 
@@ -365,3 +366,53 @@ assert.equal(poor.saved.km,original.km)
 poor.dispose()
 delete performance.now
 console.log('Godkjent. Brems, ett sekund i ro, slipp, pause, budsjett og rygging til start gjennom flere kryss og omveier.')
+
+// Veiskiltet følger GPS-ruten hjem, uavhengig av gult rattvalg.
+const signals=new AbortController()
+let players=[]
+const names=()=>signNames(g,players,{[placeFor(56).id]:'nabo'})
+const board=trip=>wayfinding(trip,g,names,signals.signal,()=>{})
+function returnFrom(id){
+  const there=travel(null,id,g)
+  return leaveStore(enterStore({...there,meters:lengthFor(there)}))
+}
+const homeTrip=returnFrom(18)
+const homeSign=board(homeTrip)
+players=[{id:'nabo',name:'Furuenga'}]
+window.send('storage',{})
+assert.equal(homeSign.label,'Skogkanten')
+assert.deepEqual(homeSign.rows,[
+  {turn:'venstre',home:true,label:'Hjem'},
+  {turn:'rett',home:false,label:'Solvollen'},
+  {turn:'høyre',home:false,label:'Furuenga'}
+])
+homeSign.update(homeSign.current.meters-16)
+assert.equal(homeSign.sign.nodes[0].lastChild.textContent,'← Hjem')
+homeSign.steer('right')
+assert.equal(homeSign.turn,'høyre')
+assert.equal(homeSign.rows.find(r=>r.home).turn,'venstre')
+players=[{id:'nabo',name:'Asta'}]
+window.send('storage',{})
+assert.equal(homeSign.rows[2].label,'Asta')
+const rerouted=board(homeSign.pass())
+assert.equal(rerouted.rows.find(r=>r.home).turn,rerouted.current.planned)
+for(const [from,turn] of [[65,'høyre'],[56,'rett']]){
+  assert.equal(board(returnFrom(from)).rows.find(r=>r.home).turn,turn)
+}
+const more=board(returnFrom(4))
+assert.equal(more.rows.length,2)
+assert.ok(more.panel.nodes.some(btn=>btn.lastChild.textContent.startsWith('Hjem via ')))
+const beforeTurn=more.rows
+more.key('3')
+assert.equal(more.pass(),null)
+assert.equal(more.rows.find(r=>r.home).turn,'rett')
+more.rewind(0)
+assert.deepEqual(more.rows,beforeTurn)
+homeSign.steer('left')
+assert.equal(homeSign.pass(),null)
+assert.equal(homeSign.current.last,true)
+assert.equal(homeSign.rows.some(r=>r.home),false)
+assert.equal(homeSign.sign.nodes[0].lastChild.hidden,true)
+assert.equal(board(original).rows.some(r=>r.home),false)
+signals.abort()
+console.log('Godkjent. Skogkanten, tre hjemretninger, stedsnavn, ny rute, rygging og ankomst.')

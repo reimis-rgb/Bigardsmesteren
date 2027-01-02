@@ -124,6 +124,8 @@ GPS-en viser anbefalt vei i blått. Gult viser hvilken vei bilen faktisk tar. Tr
 
 Ved feilkjøring beregner GPS-en en ny rute til det opprinnelige målet. Hvis du vil besøke stedet du nærmer deg, trykk på det grønne stedsnavnet eller bruk 0. Hvis det ikke er nok tid eller penger til en omvei helt til målet, kan turen i stedet gå til neste stopp med dekning for retur.
 
+Veiskiltet viser en pil og et stedsnavn for hver vei videre. På hjemturen viser en blå rad med hus og pil veien hjem. Denne pilen følger GPS-ruten selv om du velger en annen retning. Ved neste kryss vises den nye ruten.
+
 Kryss ved en opptatt bigård viser navnet fra spillerprofilen på denne enheten. Ledige plasser viser stedsnavn. Navnene oppdateres når profiler og leieforhold endres i samme nettleser. Kartet deles ikke mellom enheter.
 
 Ved avkjøring oppdateres kjørelengden med de tilbakelagte veistykkene og den nye strekningen. Penger og arbeidstid til hjemveien må være tilgjengelig. Kjør `node junction-check.mjs` for å teste skilt, avkjøringer og turbudsjett.
