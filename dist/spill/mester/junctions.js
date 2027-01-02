@@ -85,7 +85,10 @@ export function turnTrip(game,trip,cross,turn,visit=false){
 export function rememberApproach(trip,cross,next){
   if(next.meters!==0)return next
   const {from,to,via,diverted,priorReturn}=trip
-  return {...next,approach:{from,to,via,diverted,priorReturn,km:cross.km}}
+  // En flat liste per kjøreetappe, uten å kopiere last eller hele spilltilstanden.
+  const trail=Array.isArray(trip.trail)?trip.trail:[]
+  return {...next,reverseRest:trip.reverseRest,trail:trip.approach?[...trail,trip.approach]:[],
+    approach:{from,to,via,diverted,priorReturn,km:cross.km}}
 }
 
 export function passedCrossing(trip,meters){
@@ -95,7 +98,8 @@ export function passedCrossing(trip,meters){
   const info=trip.approach
   if(!info||!trip.diverted||!Number.isSafeInteger(info.km)||info.km<1||(!info.diverted&&!validPlace(info.from))||!Number.isInteger(info.from)||!placeFor(info.from)||!validPlace(info.to))return null
   const {from,to,via,diverted,priorReturn}=info
-  const original={network:2,base:trip.base,track:trip.track,from,to,via,diverted,priorReturn,
+  const trail=Array.isArray(trip.trail)?trip.trail:[]
+  const original={network:2,approach:trail.at(-1),trail:trail.slice(0,-1),base:trip.base,track:trip.track,from,to,via,diverted,priorReturn,
     market:placeFor(to).type!=='shop',stage:to===homeId?'home':'out',basket:trip.basket,packed:trip.packed}
   if(!tripPath(original)?.km)return null
   const cross=crossings(original).find(c=>c.id===trip.from&&c.km===info.km)
@@ -103,13 +107,22 @@ export function passedCrossing(trip,meters){
   return {cross,original,edgeStart:0,length,km:path.km}
 }
 
-export function reversePlan(game,trip,meters,passed){
+// Turbudsjettet regner hele km. Behold avrundingsresten mellom hvert
+// tidssteg, tastetrykk og veivalg, slik at mange små rygginger også teller.
+export function reverseCost(trip,km){
+  const rest=trip.reverseRest
+  const exact=2*km+(Number.isFinite(rest)&&Math.abs(rest)<=.5?rest:0)
+  const extra=Math.round(exact)
+  return {extra,reverseRest:exact-extra}
+}
+
+export function reversePlan(game,trip,meters,passed,offset=12){
   if(!passed||meters<passed.edgeStart)return null
   const {cross,original,edgeStart,length,km}=passed
   const overshoot=(meters-edgeStart)*km/length
-  const extra=Math.round(2*overshoot)
+  const {extra,reverseRest}=reverseCost(trip,overshoot)
   const booked=(trip.km??km)-km+Math.round(edgeStart*km/length)
-  const back={...original,meters:Math.max(0,cross.meters-12),lane:0,
+  const back={...original,reverseRest,meters:Math.max(0,cross.meters-offset),lane:0,
     km:booked+extra+tripPath(original).km-cross.km}
   if(!canTravel(game,back))return null
   return {back,extra,overshoot}

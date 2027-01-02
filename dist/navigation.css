@@ -265,3 +265,10 @@
   .reverse-button::after{content:"R";margin-left:.55rem}
 }
 .reversing .indicator-left,.reversing .indicator-right{animation:none;opacity:0}
+
+.pedal.brake:has(.brake-hint){padding:.25rem .1rem;align-content:center;gap:.12rem}
+.brake-hint{font-size:clamp(.66rem,2.7vw,.78rem);font-weight:650;line-height:1.08}
+@media(min-width:788px) and (any-pointer:fine){
+  .pedal.brake:has(.brake-hint){grid-template-columns:auto auto;justify-content:center;column-gap:.25rem}
+  .brake-hint{grid-column:1/-1}
+}

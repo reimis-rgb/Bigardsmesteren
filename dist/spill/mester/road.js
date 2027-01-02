@@ -118,7 +118,7 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
     c.font='800 25px system-ui, sans-serif';c.fillStyle='#fffce3';c.textAlign='center'
     c.fillText(signs.label,0,-72,204)
   }
-  return function paint({meters,speed,lane},steer=0,brake=false,phase=null) {
+  return function paint({meters,speed,lane},steer=0,brake=false,phase=null,turnChoice=signs?.turn) {
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w||!h)return
     const ratio=Math.min(1.7,window.devicePixelRatio||1)
@@ -131,7 +131,7 @@ export function renderer(canvas,month,home,positionVan,trip,signs) {
     const width=Math.min(w*.405,h*.665)
     const left=distance-meters
     const cross=signs?.current
-    const turn=turnSide(signs?.turn)
+    const turn=turnSide(turnChoice)
     const remaining=cross?Math.max(0,cross.meters-meters):Infinity
     const approach=turn?Math.max(0,1-remaining/24):0
     const ahead=remaining+(turn?6*approach**2:0)

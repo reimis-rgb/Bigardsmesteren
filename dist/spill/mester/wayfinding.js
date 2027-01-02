@@ -60,10 +60,10 @@ export function wayfinding(trip,game,getNames,signal,redraw){
     if(locked&&['venstre','høyre'].includes(selected))message.textContent=arrows[selected]+' Svinger til '+selected+' mot '+exitName()
     overlay.hidden=locked
   }
-  function build(){
+  function build(keep=false){
     const c=list[index]
     notice=''
-    locked=visiting=false
+    locked=false
     choices=new Map([['mål',turnTrip(game,trip,c,'mål')]])
     panel.replaceChildren()
     overlay.replaceChildren()
@@ -80,7 +80,10 @@ export function wayfinding(trip,game,getNames,signal,redraw){
       if(arrow)overlay.append(arrow)
       keys.set(key,{button,turn,title,exit,arrow})
     }
-    selected=c.last?'mål':c.exits.length===1?c.planned:choices.get('rett')?'rett':'vent'
+    if(!keep||!choices.get(selected)){
+      visiting=false
+      selected=c.last?'mål':c.exits.length===1?c.planned:choices.get('rett')?'rett':'vent'
+    }
     updateNames()
   }
   function updateNames(){
@@ -107,6 +110,11 @@ export function wayfinding(trip,game,getNames,signal,redraw){
     get straightAllowed(){return !locked&&!!choices.get('rett')},
     getName(id){return names(id)},
     lock(){locked=true;mark()},
+    rewind(meters){
+      const old=index
+      while(index>0&&list[index-1].meters>meters)index--
+      build(old===index&&!locked)
+    },
     get notice(){return notice},
     get heading(){return arrows[selected]+' '+exitName()},
     get visitName(){return visiting?exitName():null},

@@ -130,6 +130,8 @@ Ved avkjøring oppdateres kjørelengden med de tilbakelagte veistykkene og den n
 
 ### PC-styring og rygging
 
-Bruk ← og → for å velge sving. Trykk ↑ for å rette opp et svingvalg og hold den inne for gass. Du kan også trykke 2 eller velge «Rett fram». W gir gass uten å endre valgt sving. ↓ bremser. Et planlagt stopp beholdes når du gir gass med ↑.
+Bruk ← og → for å velge sving. Trykk ↑ for å rette opp et svingvalg og hold den inne for gass. Du kan også trykke 2 eller velge «Rett fram». W gir gass uten å endre valgt sving. Et planlagt stopp beholdes når du gir gass med ↑.
+
+Hold ↓ eller Brems for å bremse. Etter ett sekund i ro begynner bilen å rygge. Du kan rygge gjennom flere kryss, også etter omveier, helt tilbake til starten av kjøreetappen. Slipp for å stoppe. Ved besøk i en butikk eller på et annet sted begynner neste kjøreetappe derfra. Eldre lagringer har bare historikk for den siste omleggingen av GPS-ruten.
 
 Etter et passert kryss kan du bruke R eller «Rygg til …» før du kommer fram. Bilen rygger automatisk og stopper før krysset. Velg vei og gi gass igjen. Ekstra kjørelengde fram og tilbake regnes samlet og avrundes til nærmeste hele kilometer. Spillet kontrollerer tid og penger til hjemreisen før ryggingen starter.
